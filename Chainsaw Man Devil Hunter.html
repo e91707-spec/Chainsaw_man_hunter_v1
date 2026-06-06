@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chainsaw Man: Devil Hunter RPG</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,400&family=Barlow:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blood:#c0392b;--blood-d:#7b241c;--blood-b:#e74c3c;
+  --gold:#d4a017;--gold-d:#9a7410;
+  --bg:#080808;--bg2:#0f0f0f;--bg3:#161616;--bg4:#1e1e1e;--bg5:#252525;
+  --text:#ddd5c5;--muted:#666;--border:#2a2a2a;--border2:#333;
+  --hp:#c0392b;--mp:#2471a3;--exp:#d4a017;--money:#27ae60;
+  --green:#27ae60;--blue:#2471a3;--purple:#7d3c98;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;display:flex;flex-direction:column}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ==============================
+   SCREENS
+   ============================== */
+.screen{display:none;flex-direction:column;height:100%}
+.screen.active{display:flex}
+
+/* ==============================
+   TITLE
+   ============================== */
+#title-screen{align-items:center;justify-content:center;text-align:center;background:var(--bg);position:relative;overflow:hidden}
+#title-screen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 80%,rgba(120,20,10,.25) 0%,transparent 70%)}
+.title-logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,11vw,110px);line-height:.88;letter-spacing:6px;color:var(--text)}
+.title-chainsaw{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,11vw,110px);line-height:.88;letter-spacing:6px;color:var(--blood)}
+.title-sub{font-family:'Bebas Neue',sans-serif;font-size:clamp(14px,3vw,22px);letter-spacing:10px;color:var(--muted);margin:16px 0 48px}
+.t-btn{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;padding:14px 52px;border:none;cursor:pointer;transition:all .2s;display:block;margin:8px auto;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.t-btn-main{background:var(--blood);color:#fff}
+.t-btn-main:hover{background:var(--blood-b);transform:translateY(-3px)}
+.t-btn-sub{background:transparent;color:var(--muted);border:1px solid var(--border2);clip-path:none}
+.t-btn-sub:hover{color:var(--text);border-color:var(--blood)}
+.title-quote{font-style:italic;color:var(--muted);font-size:13px;max-width:380px;margin-top:48px;line-height:1.7}
+.title-credits{position:absolute;bottom:16px;font-size:11px;color:rgba(255,255,255,.15);letter-spacing:2px;font-family:'Barlow Condensed',sans-serif;font-weight:600}
+
+/* ==============================
+   GAME LAYOUT
+   ============================== */
+#game-screen{background:var(--bg)}
+
+/* TOP HUD */
+#hud{background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:14px;flex-shrink:0;min-height:60px}
+.hud-char{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--blood);white-space:nowrap;min-width:80px}
+.hud-bars{display:flex;flex-direction:column;gap:4px;flex:1;max-width:300px}
+.bar-row{display:flex;align-items:center;gap:6px}
+.bar-lbl{font-size:9px;letter-spacing:1px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:600;width:28px}
+.bar-track{flex:1;height:7px;background:var(--bg5);border-radius:1px;overflow:hidden}
+.bar-fill{height:100%;border-radius:1px;transition:width .4s ease}
+.bar-fill.hp{background:var(--hp)}
+.bar-fill.blood{background:var(--mp)}
+.bar-fill.exp{background:var(--exp)}
+.bar-val{font-size:10px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;min-width:52px;text-align:right}
+.hud-quickstats{display:flex;gap:10px}
+.hud-qs{text-align:center}
+.hud-qs-v{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold)}
+.hud-qs-l{font-size:9px;letter-spacing:1px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:600}
+.hud-rank-box{font-family:'Bebas Neue',sans-serif;font-size:22px;padding:3px 12px;border:2px solid var(--gold);color:var(--gold);letter-spacing:2px}
+.hud-money{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;color:var(--money);letter-spacing:1px}
+#transform-btn{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;padding:8px 16px;background:var(--blood-d);color:#fff;border:1px solid var(--blood);cursor:pointer;transition:all .2s;margin-left:auto;white-space:nowrap}
+#transform-btn:hover{background:var(--blood)}
+#transform-btn.on{background:var(--blood-b);animation:hpulse 1.2s infinite}
+@keyframes hpulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(231,76,60,.5)}}
+
+/* BODY SPLIT */
+#game-body{display:flex;flex:1;overflow:hidden}
+
+/* ==============================
+   LEFT NAV (LOCATIONS)
+   ============================== */
+#loc-nav{width:200px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.loc-section{padding:10px 12px 4px;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;color:var(--muted)}
+.loc-btn{width:100%;text-align:left;padding:10px 14px;background:transparent;border:none;border-left:3px solid transparent;color:var(--muted);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;letter-spacing:1px;transition:all .2s;display:flex;align-items:center;gap:8px;position:relative}
+.loc-btn:hover{background:var(--bg3);color:var(--text)}
+.loc-btn.active{background:var(--bg3);border-left-color:var(--blood);color:var(--text)}
+.loc-btn .loc-icon{font-size:16px;width:20px;text-align:center}
+.loc-badge{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--blood);color:#fff;font-size:9px;font-family:'Barlow Condensed',sans-serif;font-weight:700;padding:1px 5px;border-radius:1px;letter-spacing:1px}
+.loc-btn.locked{opacity:.35;cursor:not-allowed}
+.loc-divider{height:1px;background:var(--border);margin:6px 0}
+
+/* ==============================
+   MAIN CONTENT
+   ============================== */
+#main-content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.location-view{display:none;flex:1;overflow-y:auto;flex-direction:column}
+.location-view.active{display:flex}
+.loc-header{padding:16px 20px 12px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg2)}
+.loc-header-name{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:4px;color:var(--text)}
+.loc-header-sub{font-size:12px;color:var(--muted);letter-spacing:1px;font-family:'Barlow Condensed',sans-serif;font-weight:600;margin-top:2px}
+.loc-body{padding:16px 20px;flex:1}
+
+/* ==============================
+   STORY / DIALOGUE
+   ============================== */
+#dialogue-box{background:var(--bg3);border:1px solid var(--border);min-height:260px;max-height:340px;overflow-y:auto;padding:14px}
+.dl-entry{margin-bottom:10px;animation:dlIn .25s ease;line-height:1.7}
+@keyframes dlIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.dl-sys{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:11px;letter-spacing:2px;color:var(--muted);border-left:2px solid var(--border2);padding-left:8px}
+.dl-story{color:var(--text);font-size:14px}
+.dl-speaker{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:2px}
+.dl-makima .dl-speaker{color:#c39bd3}
+.dl-power .dl-speaker{color:#e74c3c}
+.dl-aki .dl-speaker{color:#5dade2}
+.dl-denji .dl-speaker{color:var(--gold)}
+.dl-battle{color:var(--blood-b)}
+.dl-win{color:var(--green)}
+.dl-lose{color:var(--blood)}
+.dl-special{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:1px;color:var(--gold)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
+.choice-btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;padding:9px 18px;background:var(--bg4);border:1px solid var(--border2);color:var(--text);cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);transition:all .2s}
+.choice-btn:hover{background:rgba(192,57,43,.2);border-color:var(--blood);color:var(--blood-b)}
+.choice-btn.consequence-bad{border-color:rgba(192,57,43,.4)}
+.choice-btn.consequence-good{border-color:rgba(39,174,96,.4)}
+
+/* ==============================
+   QUEST BOARD
+   ============================== */
+.quest-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:14px}
+.qtab{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;padding:8px 20px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer;transition:all .2s}
+.qtab.active{color:var(--blood);border-bottom-color:var(--blood)}
+.quest-card{background:var(--bg3);border:1px solid var(--border);padding:14px;margin-bottom:8px;cursor:pointer;transition:all .2s;position:relative}
+.quest-card:hover{border-color:var(--border2)}
+.quest-card.available:hover{border-color:var(--gold)}
+.quest-card.locked{opacity:.4;cursor:not-allowed}
+.quest-card.active-mission{border-color:var(--blood);background:rgba(192,57,43,.05)}
+.quest-card.done{border-color:var(--green);opacity:.6}
+.quest-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:1px;margin-bottom:4px}
+.quest-giver{font-size:11px;letter-spacing:1px;font-family:'Barlow Condensed',sans-serif;font-weight:600;margin-bottom:6px}
+.quest-giver.makima{color:#c39bd3}
+.quest-giver.power{color:#e74c3c}
+.quest-giver.aki{color:#5dade2}
+.quest-giver.himeno{color:#a9cce3}
+.quest-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.quest-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qdiff{font-size:10px;letter-spacing:1px;padding:2px 7px;font-family:'Barlow Condensed',sans-serif;font-weight:700;border:1px solid}
+.qdiff.easy{color:#2ecc71;border-color:rgba(46,204,113,.3);background:rgba(46,204,113,.08)}
+.qdiff.normal{color:#f39c12;border-color:rgba(243,156,18,.3);background:rgba(243,156,18,.08)}
+.qdiff.hard{color:var(--blood-b);border-color:rgba(231,76,60,.3);background:rgba(231,76,60,.08)}
+.qdiff.extreme{color:#9b59b6;border-color:rgba(155,89,182,.3);background:rgba(155,89,182,.08)}
+.qreward{font-size:11px;color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-weight:600}
+.qlabel{font-size:10px;letter-spacing:1px;font-family:'Barlow Condensed',sans-serif;font-weight:700;position:absolute;top:8px;right:10px}
+.qlabel.main{color:var(--blood)}
+.qlabel.side{color:var(--muted)}
+.qlabel.done{color:var(--green)}
+
+/* ==============================
+   BATTLE
+   ============================== */
+#battle-screen{display:none;flex-direction:column;height:100%;background:var(--bg)}
+#battle-screen.active{display:flex}
+.b-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.b-mission-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:var(--blood)}
+.b-arena{display:grid;grid-template-columns:1fr 60px 1fr;gap:12px;padding:16px 20px;flex-shrink:0}
+.b-entity{background:var(--bg3);border:1px solid var(--border);padding:14px;text-align:center;transition:all .2s}
+.b-ename{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px}
+.b-eart{font-size:52px;margin:6px 0;line-height:1}
+.b-ehp{font-size:11px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;margin-top:4px}
+.b-status{font-size:10px;color:var(--purple);font-family:'Barlow Condensed',sans-serif;font-weight:600;min-height:14px;margin-top:2px;letter-spacing:1px}
+.vs{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--blood);text-align:center;display:flex;align-items:center;justify-content:center}
+.b-skills{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 20px 12px;flex-shrink:0}
+.sk-btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;padding:10px 8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);cursor:pointer;transition:all .2s;text-align:left;position:relative}
+.sk-btn:hover:not(:disabled){background:var(--bg4);border-color:var(--border2)}
+.sk-btn:disabled{opacity:.35;cursor:not-allowed}
+.sk-cost{display:block;font-size:10px;color:var(--mp);margin-top:3px}
+.sk-desc{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.sk-chainsaw{border-left:2px solid var(--blood)}
+.sk-blood{border-left:2px solid var(--mp)}
+.sk-curse{border-left:2px solid var(--purple)}
+.sk-support{border-left:2px solid var(--green)}
+.sk-transform{border-left:4px solid var(--gold);background:var(--bg3);font-weight:600}
+.sk-transform.on{background:var(--gold);color:black;border-left:4px solid var(--blood)}
+.b-log{flex:1;overflow-y:auto;padding:0 20px 12px}
+.b-log-box{background:var(--bg2);border:1px solid var(--border);padding:10px;height:100%;overflow-y:auto;font-size:12px;line-height:1.8;font-family:'Barlow Condensed',sans-serif}
+.shake{animation:shk .35s ease}
+@keyframes shk{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-.5deg)}75%{transform:translateX(6px) rotate(.5deg)}}
+.hit-flash{animation:hflash .25s ease}
+@keyframes hflash{0%{background:rgba(192,57,43,.4)}100%{background:var(--bg3)}}
+
+/* ==============================
+   CHARACTER CARDS
+   ============================== */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.char-card{background:var(--bg3);border:1px solid var(--border);padding:18px;transition:all .25s;position:relative;overflow:hidden}
+.char-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent,var(--blood));opacity:0;transition:opacity .25s}
+.char-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.char-card:hover::after{opacity:1}
+.cc-emoji{font-size:44px;display:block;margin-bottom:10px}
+.cc-name{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px}
+.cc-role{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:2px;color:var(--blood);margin-bottom:10px}
+.cc-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.cc-quote{font-style:italic;font-size:11px;color:var(--gold);border-left:2px solid var(--gold-d);padding-left:8px;line-height:1.5;margin-bottom:12px}
+.stat-row{display:flex;justify-content:space-between;font-size:11px;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:1px;padding:2px 0}
+.stat-val{color:var(--gold)}
+.stat-debuff{color:var(--blood-b)!important}
+.tag{display:inline-block;font-size:9px;letter-spacing:1px;padding:2px 7px;background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.25);color:var(--blood-b);font-family:'Barlow Condensed',sans-serif;font-weight:700;margin:2px}
+.cc-bar{height:3px;background:var(--bg5);border-radius:1px;margin-top:8px;overflow:hidden}
+.cc-bar-fill{height:100%;border-radius:1px}
+
+/* ==============================
+   CONTRACTS
+   ============================== */
+.contract-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.contract-card{background:var(--bg3);border:1px solid rgba(192,57,43,.2);padding:18px;position:relative;transition:all .2s}
+.contract-card:hover{border-color:rgba(192,57,43,.4)}
+.contract-card.signed{border-color:rgba(155,89,182,.3);background:rgba(155,89,182,.04)}
+.con-stamp{position:absolute;top:8px;right:10px;font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px}
+.con-stamp.unsigned{color:rgba(192,57,43,.3)}
+.con-stamp.signed{color:rgba(155,89,182,.6)}
+.con-devil{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--blood-b);margin-bottom:4px}
+.con-ability{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;color:var(--gold);margin-bottom:8px}
+.con-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;border-left:2px solid rgba(192,57,43,.2);padding-left:8px}
+.con-cost-box{background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.15);padding:8px 10px;margin-bottom:10px}
+.con-cost-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:10px;letter-spacing:2px;color:var(--blood);margin-bottom:4px}
+.con-debuff{font-size:12px;color:var(--blood-b);display:flex;justify-content:space-between}
+.con-btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;padding:8px 16px;border:1px solid var(--blood);background:transparent;color:var(--blood-b);cursor:pointer;transition:all .2s;width:100%}
+.con-btn:hover:not([disabled]){background:rgba(192,57,43,.2)}
+.con-btn[disabled]{opacity:.5;cursor:default;border-color:var(--purple);color:#c39bd3}
+
+/* ==============================
+   SHOP
+   ============================== */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.shop-item{background:var(--bg3);border:1px solid var(--border);padding:14px;transition:all .2s}
+.shop-item:hover{border-color:var(--border2)}
+.si-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:1px;margin-bottom:4px}
+.si-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.si-effect{font-size:11px;color:var(--green);font-family:'Barlow Condensed',sans-serif;font-weight:600;margin-bottom:8px;letter-spacing:1px}
+.si-price{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--money);letter-spacing:1px}
+.shop-btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;padding:7px 14px;background:var(--bg4);border:1px solid var(--border2);color:var(--text);cursor:pointer;transition:all .2s;float:right}
+.shop-btn:hover:not([disabled]){background:rgba(39,174,96,.2);border-color:var(--green);color:var(--green)}
+.shop-btn[disabled]{opacity:.4;cursor:not-allowed}
+
+/* ==============================
+   RANK
+   ============================== */
+.rank-item{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--bg3);border:1px solid var(--border);margin-bottom:8px}
+.rank-item.current{border-color:var(--gold);background:rgba(212,160,23,.04)}
+.rank-badge{font-family:'Bebas Neue',sans-serif;font-size:22px;width:48px;text-align:center;padding:4px 0;border:2px solid;flex-shrink:0}
+.rank-badge.S{color:#9b59b6;border-color:#9b59b6}
+.rank-badge.A{color:var(--blood-b);border-color:var(--blood-b)}
+.rank-badge.B{color:#e67e22;border-color:#e67e22}
+.rank-badge.C{color:#f39c12;border-color:#f39c12}
+.rank-badge.D{color:var(--green);border-color:var(--green)}
+.rank-badge.E{color:var(--muted);border-color:var(--muted)}
+.rank-info h3{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:1px}
+.rank-info p{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+.rank-exp{font-size:11px;color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:1px;margin-top:4px}
+.rank-prog-wrap{margin-bottom:16px}
+.rank-prog-bar{height:10px;background:var(--bg4);border-radius:1px;overflow:hidden;margin:6px 0}
+.rank-prog-fill{height:100%;background:linear-gradient(90deg,var(--blood-d),var(--blood-b));transition:width 1s ease;border-radius:1px}
+
+/* ==============================
+   CITY / EXPLORATION
+   ============================== */
+.city-events{display:flex;flex-direction:column;gap:10px}
+.city-event{background:var(--bg3);border:1px solid var(--border);padding:14px;cursor:pointer;transition:all .2s}
+.city-event:hover{border-color:var(--border2);background:var(--bg4)}
+.ce-type{font-size:10px;letter-spacing:2px;font-family:'Barlow Condensed',sans-serif;font-weight:700;margin-bottom:4px}
+.ce-type.fight{color:var(--blood-b)}
+.ce-type.interact{color:var(--gold)}
+.ce-type.event{color:var(--blue)}
+.ce-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:1px;margin-bottom:4px}
+.ce-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ==============================
+   INVENTORY
+   ============================== */
+.inv-item{background:var(--bg3);border:1px solid var(--border);padding:12px;transition:all .2s;position:relative}
+.inv-item:hover{border-color:var(--border2);background:var(--bg4)}
+.inv-item.equipped{border-color:var(--gold);background:rgba(212,160,23,.08)}
+.inv-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;margin-bottom:4px}
+.inv-bonus{font-size:11px;color:var(--green);font-family:'Barlow Condensed',sans-serif;font-weight:600;margin-bottom:6px}
+.inv-slot{position:absolute;top:8px;right:8px;background:rgba(212,160,23,.3);color:var(--gold);font-size:9px;padding:2px 6px;border-radius:1px;font-weight:700;letter-spacing:1px}
+.inv-unequip{font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline}
+
+/* ==============================
+   APARTMENT
+   ============================== */
+.apt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.apt-card{background:var(--bg3);border:1px solid var(--border);padding:16px;transition:all .2s;cursor:pointer}
+.apt-card:hover{border-color:var(--border2);background:var(--bg4)}
+.apt-who{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;margin-bottom:6px}
+.apt-scene{font-size:13px;color:var(--text);line-height:1.7;margin-bottom:10px;font-style:italic}
+.apt-mood{font-size:11px;letter-spacing:1px;font-family:'Barlow Condensed',sans-serif;font-weight:600}
+.apt-mood.good{color:var(--green)}
+.apt-mood.bad{color:var(--blood-b)}
+.apt-mood.neutral{color:var(--muted)}
+
+/* ==============================
+   TRANSFORM OVERLAY
+   ============================== */
+#transform-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:1000;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+#transform-overlay.active{display:flex;animation:tfadeIn .3s ease}
+@keyframes tfadeIn{from{background:transparent}to{background:rgba(0,0,0,.9)}}
+.tf-text{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,9vw,80px);color:var(--blood-b);letter-spacing:8px;animation:glitch 2s infinite}
+@keyframes glitch{0%,94%,100%{text-shadow:none}95%{text-shadow:-4px 0 cyan,4px 0 red}97%{text-shadow:4px 0 cyan,-4px 0 red}}
+.tf-sub{font-family:'Barlow Condensed',sans-serif;font-size:18px;letter-spacing:4px;color:var(--muted);margin-top:8px}
+.tf-close{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:var(--muted);margin-top:32px;cursor:pointer}
+
+/* ==============================
+   NOTIFICATION
+   ============================== */
+#notif{position:fixed;bottom:20px;right:20px;background:var(--bg3);border:1px solid var(--border2);padding:12px 18px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;z-index:2000;opacity:0;transform:translateY(10px);transition:all .3s;max-width:320px}
+#notif.show{opacity:1;transform:none}
+#notif.notif-good{border-color:var(--green);color:var(--green)}
+#notif.notif-bad{border-color:var(--blood);color:var(--blood-b)}
+#notif.notif-info{border-color:var(--gold);color:var(--gold)}
+
+/* MISC */
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:3px;color:var(--blood);margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.fade-in{animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.empty-state{text-align:center;padding:40px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:1px}
+</style>
+</head>
+<body>
+
+<!-- TRANSFORM OVERLAY -->
+<div id="transform-overlay" onclick="closeTransform()">
+  <div class="tf-text" id="tf-text">CHAINSAW MAN</div>
+  <div class="tf-sub" id="tf-sub">DEVIL TRIGGER ACTIVATED</div>
+  <div class="tf-close">[ TAP TO CLOSE ]</div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notif"></div>
+
+<!-- ============================================================
+     TITLE SCREEN
+     ============================================================ -->
+<div class="screen active" id="title-screen">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px 20px;position:relative;z-index:1">
+    <div style="font-size:40px;margin-bottom:16px;letter-spacing:8px;color:var(--border2)">⛓⛓⛓</div>
+    <div class="title-logo">CHAINSAW</div>
+    <div class="title-chainsaw">MAN</div>
+    <div class="title-sub">Devil Hunter RPG</div>
+    <button class="t-btn t-btn-main" onclick="startGame()">NEW CONTRACT</button>
+    <button class="t-btn t-btn-sub" style="font-size:14px;margin-top:4px" onclick="loadSave()">LOAD SAVE</button>
+    <div class="title-quote">"I don't have any big dreams or anything. I just wanna eat three meals a day."</div>
+  </div>
+  <div class="title-credits">CHAINSAW MAN FAN GAME · NOT FOR COMMERCIAL USE</div>
+</div>
+
+<!-- ============================================================
+     GAME SCREEN
+     ============================================================ -->
+<div class="screen" id="game-screen">
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-char" id="hud-charname">DENJI</div>
+    <div class="hud-bars">
+      <div class="bar-row">
+        <div class="bar-lbl">HP</div>
+        <div class="bar-track"><div class="bar-fill hp" id="bar-hp" style="width:100%"></div></div>
+        <div class="bar-val" id="val-hp">200/200</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">BLOOD</div>
+        <div class="bar-track"><div class="bar-fill blood" id="bar-blood" style="width:100%"></div></div>
+        <div class="bar-val" id="val-blood">200/200</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">EXP</div>
+        <div class="bar-track"><div class="bar-fill exp" id="bar-exp" style="width:0%"></div></div>
+        <div class="bar-val" id="val-exp">0/500</div>
+      </div>
+    </div>
+    <div class="hud-quickstats">
+      <div class="hud-qs"><div class="hud-qs-v" id="hq-atk">42</div><div class="hud-qs-l">ATK</div></div>
+      <div class="hud-qs"><div class="hud-qs-v" id="hq-def">18</div><div class="hud-qs-l">DEF</div></div>
+      <div class="hud-qs"><div class="hud-qs-v" id="hq-spd">29</div><div class="hud-qs-l">SPD</div></div>
+      <div class="hud-qs"><div class="hud-qs-v" id="hq-crit">25</div><div class="hud-qs-l">CRIT</div></div>
+    </div>
+    <div class="hud-rank-box" id="hud-rank">E</div>
+    <div class="hud-money" id="hud-money">¥ 0</div>
+    <button id="transform-btn" onclick="triggerTransform()">⛓ TRANSFORM</button>
+    <button id="audio-test-btn" onclick="testAudio()" style="margin-left:8px;padding:8px 12px;background:var(--bg4);border:1px solid var(--border);color:var(--text);cursor:pointer">🔊 AUDIO TEST</button>
+  </div>
+
+  <!-- BODY -->
+  <div id="game-body">
+
+    <!-- LEFT NAV -->
+    <div id="loc-nav">
+      <div class="loc-section">LOCATIONS</div>
+      <button class="loc-btn active" onclick="goTo('apartment')" id="nav-apartment">
+        <span class="loc-icon">🏠</span>APARTMENT
+      </button>
+      <button class="loc-btn" onclick="goTo('hq')" id="nav-hq">
+        <span class="loc-icon">🏢</span>PUBLIC SAFETY HQ
+      </button>
+      <button class="loc-btn" onclick="goTo('basement')" id="nav-basement">
+        <span class="loc-icon">🔒</span>CONTRACT VAULT
+      </button>
+      <button class="loc-btn" onclick="goTo('city')" id="nav-city">
+        <span class="loc-icon">🌆</span>CITY
+      </button>
+      <button class="loc-btn" onclick="goTo('shop')" id="nav-shop">
+        <span class="loc-icon">🛒</span>KONBINI SHOP
+      </button>
+      <div class="loc-divider"></div>
+      <div class="loc-section">STATUS</div>
+      <button class="loc-btn" onclick="goTo('party')" id="nav-party">
+        <span class="loc-icon">👥</span>PARTY
+      </button>
+      <button class="loc-btn" onclick="goTo('inventory')" id="nav-inventory">
+        <span class="loc-icon">🎒</span>INVENTORY
+      </button>
+      <button class="loc-btn" onclick="goTo('ranks')" id="nav-ranks">
+        <span class="loc-icon">⭐</span>RANKING
+      </button>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div id="main-content">
+
+      <!-- APARTMENT -->
+      <div class="location-view active fade-in" id="view-apartment">
+        <div class="loc-header">
+          <div class="loc-header-name">🏠 APARTMENT</div>
+          <div class="loc-header-sub">HOME BASE — POWER AND AKI ARE HERE</div>
+        </div>
+        <div class="loc-body">
+          <div class="section-title">TODAY'S SCENES</div>
+          <div class="apt-grid" id="apt-scenes"></div>
+          <div class="section-title" style="margin-top:20px">QUICK ACTIONS</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="choice-btn" onclick="restAction()">💤 REST (Restore 30 HP)</button>
+            <button class="choice-btn" onclick="trainAction()">🏋️ TRAIN (Gain 10 EXP)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HQ — QUEST BOARD -->
+      <div class="location-view fade-in" id="view-hq">
+        <div class="loc-header">
+          <div class="loc-header-name">🏢 PUBLIC SAFETY HQ</div>
+          <div class="loc-header-sub">DIVISION 4 — QUEST BOARD & DEBRIEF</div>
+        </div>
+        <div class="loc-body">
+          <div class="quest-tabs">
+            <button class="qtab active" onclick="switchQuestTab('main',this)">MAIN STORY</button>
+            <button class="qtab" onclick="switchQuestTab('side',this)">SIDE QUESTS</button>
+            <button class="qtab" onclick="switchQuestTab('debrief',this)">DEBRIEF</button>
+          </div>
+          <div id="quest-panel-main"><div id="main-quest-list"></div></div>
+          <div id="quest-panel-side" style="display:none"><div id="side-quest-list"></div></div>
+          <div id="quest-panel-debrief" style="display:none">
+            <div id="debrief-box" style="background:var(--bg3);border:1px solid var(--border);padding:14px;min-height:100px;font-size:13px;color:var(--muted)">No active debrief.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BASEMENT — CONTRACTS -->
+      <div class="location-view fade-in" id="view-basement">
+        <div class="loc-header">
+          <div class="loc-header-name">🔒 CONTRACT VAULT</div>
+          <div class="loc-header-sub">PUBLIC SAFETY BASEMENT — DEVIL CONTRACTS</div>
+        </div>
+        <div class="loc-body">
+          <div style="background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.15);padding:12px;margin-bottom:16px;font-size:12px;color:var(--muted);line-height:1.7">
+            ⚠ Devil contracts grant powerful abilities at a permanent cost. Stat debuffs are <strong style="color:var(--blood-b)">irreversible</strong>. Signed contracts persist for the duration of your contract with Public Safety.
+          </div>
+          <div class="contract-grid" id="contract-list"></div>
+        </div>
+      </div>
+
+      <!-- CITY -->
+      <div class="location-view fade-in" id="view-city">
+        <div class="loc-header">
+          <div class="loc-header-name">🌆 CITY</div>
+          <div class="loc-header-sub">TOKYO — RANDOM ENCOUNTERS & EXPLORATION</div>
+        </div>
+        <div class="loc-body">
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+            <button class="choice-btn" onclick="generateCityEvents()">🔀 EXPLORE AREA</button>
+            <button class="choice-btn" onclick="randomCityFight()">⚔ PATROL FIGHT</button>
+          </div>
+          <div class="section-title">CURRENT AREA EVENTS</div>
+          <div class="city-events" id="city-events-list"></div>
+        </div>
+      </div>
+
+      <!-- SHOP -->
+      <div class="location-view fade-in" id="view-shop">
+        <div class="loc-header">
+          <div class="loc-header-name">🛒 LAWSON KONBINI</div>
+          <div class="loc-header-sub">SPEND YOUR DEVIL-HUNTING MONEY</div>
+        </div>
+        <div class="loc-body">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--muted);margin-bottom:14px">Balance: <span id="shop-balance" style="color:var(--money);font-weight:700">¥ 0</span></div>
+          <div class="shop-grid" id="shop-grid"></div>
+        </div>
+      </div>
+
+      <!-- PARTY -->
+      <div class="location-view fade-in" id="view-party">
+        <div class="loc-header">
+          <div class="loc-header-name">👥 PARTY</div>
+          <div class="loc-header-sub">DIVISION 4 MEMBERS</div>
+        </div>
+        <div class="loc-body">
+          <div class="char-grid" id="char-grid"></div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="location-view fade-in" id="view-inventory">
+        <div class="loc-header">
+          <div class="loc-header-name">🎒 INVENTORY</div>
+          <div class="loc-header-sub">EQUIPMENT & CONSUMABLES</div>
+        </div>
+        <div class="loc-body">
+          <div style="background:rgba(212,160,23,.06);border:1px solid rgba(212,160,23,.15);padding:12px;margin-bottom:14px;font-size:12px;color:var(--muted)">
+            Equipped items provide permanent stat bonuses. Consumables are one-use.
+          </div>
+          <div style="margin-bottom:20px">
+            <div class="section-title">EQUIPPED ITEMS</div>
+            <div id="inventory-equipped" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px"></div>
+          </div>
+          <div>
+            <div class="section-title">INVENTORY</div>
+            <div id="inventory-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px"></div>
+            <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px;min-height:60px" id="inventory-empty">Empty. Purchase items from the shop.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RANKS -->
+      <div class="location-view fade-in" id="view-ranks">
+        <div class="loc-header">
+          <div class="loc-header-name">⭐ PUBLIC SAFETY RANKING</div>
+          <div class="loc-header-sub">DEVIL HUNTER GRADE SYSTEM</div>
+        </div>
+        <div class="loc-body">
+          <div class="rank-prog-wrap">
+            <div style="display:flex;justify-content:space-between;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;color:var(--muted)">
+              <span>RANK PROGRESS</span>
+              <span id="rank-exp-label" style="color:var(--gold)">0 / 500 EXP</span>
+            </div>
+            <div class="rank-prog-bar"><div class="rank-prog-fill" id="rank-prog-fill" style="width:0%"></div></div>
+          </div>
+          <div id="rank-list"></div>
+        </div>
+      </div>
+
+    </div><!-- end main-content -->
+  </div><!-- end game-body -->
+</div><!-- end game-screen -->
+
+<!-- ============================================================
+     BATTLE SCREEN
+     ============================================================ -->
+<div class="screen" id="battle-screen">
+  <div class="b-header">
+    <div class="b-mission-name" id="b-mission-name">BATTLE</div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1px;color:var(--muted)" id="b-turn-label">Your turn</div>
+  </div>
+  <div class="b-arena">
+    <div class="b-entity" id="b-player-ent">
+      <div class="b-ename" id="b-pname">DENJI</div>
+      <div class="b-eart" id="b-part">🧍</div>
+      <div class="bar-track" style="margin-top:4px"><div class="bar-fill hp" id="b-php" style="width:100%"></div></div>
+      <div class="b-ehp" id="b-php-txt">200 / 200</div>
+      <div class="bar-track" style="margin-top:3px"><div class="bar-fill blood" id="b-pblood" style="width:100%"></div></div>
+      <div class="b-ehp" id="b-pblood-txt">200 / 200</div>
+      <div class="b-status" id="b-pstatus"></div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="b-entity" id="b-enemy-ent">
+      <div class="b-ename" id="b-ename">ENEMY</div>
+      <div class="b-eart" id="b-eart">👹</div>
+      <div class="bar-track" style="margin-top:4px"><div class="bar-fill hp" id="b-ehp" style="width:100%"></div></div>
+      <div class="b-ehp" id="b-ehp-txt">100 / 100</div>
+      <div class="b-status" id="b-estatus"></div>
+    </div>
+  </div>
+  <div class="b-skills" id="b-skills"></div>
+  <div class="b-log"><div class="b-log-box" id="b-log-box"></div></div>
+</div>
+
+<script>
+// ================================================================
+// GAME STATE
+// ================================================================
+const G = {
+  hp:250, maxHp:250, blood:250, maxBlood:250,
+  exp:0, money:0, rank:'E',
+  baseAtk:55, baseDef:25, baseSpd:35, baseCrit:28,
+  atk:55, def:25, spd:35, crit:28,
+  transformed:false,
+  signedContracts:[],
+  completedQuests:[],
+  activeQuest:null,
+  questStep:0,
+  storyProgress:0, // which main quest is unlocked
+  debriefLog:[],
+  dayEvents:[],
+  inventory:[],
+  equippedItems:{},
+};
+
+// ================================================================
+// AUDIO — Gentle procedural synthesis. No external files needed.
+// Ambient BGM: barely-there sine pad. Battle BGM: slow low pulse.
+// SFX: short, quiet, non-fatiguing.
+// ================================================================
+const AudioManager = (()=>{
+  let ctx = null;
+  let bgmNodes = [];
+  const VOL_SFX = 0.28;   // quiet — not jarring
+  const VOL_BGM = 0.055;  // very subtle background presence
+
+  function getCtx(){
+    if(!ctx){
+      try{
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) ctx = new AC();
+      }catch(e){}
+    }
+    if(ctx && ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+
+  // Master limiter to prevent any clipping regardless of layering
+  function getMaster(){
+    const ac = getCtx(); if(!ac) return null;
+    if(ac._master) return ac._master;
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.knee.value = 12;
+    comp.ratio.value = 6;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.15;
+    comp.connect(ac.destination);
+    ac._master = comp;
+    return comp;
+  }
+
+  function dest(){ return getMaster() || getCtx()?.destination; }
+
+  // Attack-hold-decay envelope on a GainNode
+  function adsr(ac, vol, a, h, d){
+    const g = ac.createGain();
+    const now = ac.currentTime;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(vol, now + a);
+    g.gain.setValueAtTime(vol, now + a + h);
+    g.gain.linearRampToValueAtTime(0, now + a + h + d);
+    return g;
+  }
+
+  // Single sine/triangle tone — the gentlest oscillator types
+  function tone(freq, type, vol, a, h, d){
+    const ac = getCtx(); if(!ac) return;
+    const o = ac.createOscillator();
+    const g = adsr(ac, vol, a, h, d);
+    o.type = type; o.frequency.value = freq;
+    o.connect(g); g.connect(dest());
+    o.start(); o.stop(ac.currentTime + a + h + d + 0.05);
+  }
+
+  // Low filtered noise — for hit impact (sounds like a soft thud, not a buzz)
+  function thud(vol, dur){
+    const ac = getCtx(); if(!ac) return;
+    const sz = Math.floor(ac.sampleRate * dur);
+    const buf = ac.createBuffer(1, sz, ac.sampleRate);
+    const d2 = buf.getChannelData(0);
+    for(let i=0;i<sz;i++) d2[i] = Math.random()*2-1;
+    const src = ac.createBufferSource(); src.buffer = buf;
+    // Low-pass so it's a thud not a hiss
+    const lpf = ac.createBiquadFilter();
+    lpf.type = 'lowpass'; lpf.frequency.value = 280;
+    const g = adsr(ac, vol, 0.001, 0, dur);
+    src.connect(lpf); lpf.connect(g); g.connect(dest());
+    src.start(); src.stop(ac.currentTime + dur + 0.05);
+  }
+
+  // Pitch sweep — used for transform, kept gentle with sine
+  function sweep(f0, f1, vol, dur){
+    const ac = getCtx(); if(!ac) return;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    const now = ac.currentTime;
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, now);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), now + dur);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.05);
+    g.gain.linearRampToValueAtTime(0, now + dur);
+    o.connect(g); g.connect(dest());
+    o.start(now); o.stop(now + dur + 0.05);
+  }
+
+  // Soft arpeggio — triangle wave, very round
+  function arp(freqs, vol, noteLen){
+    const ac = getCtx(); if(!ac) return;
+    freqs.forEach((f, i)=>{
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      const t = ac.currentTime + i * noteLen;
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.02);
+      g.gain.linearRampToValueAtTime(0, t + noteLen * 0.85);
+      o.connect(g); g.connect(dest());
+      o.start(t); o.stop(t + noteLen + 0.05);
+    });
+  }
+
+  // ---- SFX definitions ----
+  // Everything is quiet, short, and non-harsh
+  const SOUNDS = {
+    sfx_hit(){
+      // Soft low thud + very brief sine blip
+      thud(VOL_SFX * 0.9, 0.06);
+      tone(120, 'sine', VOL_SFX * 0.25, 0.002, 0, 0.05);
+    },
+    sfx_transform_on(){
+      // Gentle rising sine sweep (no sawtooth)
+      sweep(55, 440, VOL_SFX * 0.5, 0.7);
+      setTimeout(()=> sweep(440, 220, VOL_SFX * 0.3, 0.4), 650);
+    },
+    sfx_transform_off(){
+      sweep(300, 40, VOL_SFX * 0.4, 0.5);
+    },
+    sfx_victory(){
+      // Warm ascending arpeggio, triangle only
+      arp([261, 329, 392, 523], VOL_SFX * 0.45, 0.14);
+    },
+    sfx_defeat(){
+      // Descending, minor feel
+      arp([220, 196, 165, 131], VOL_SFX * 0.38, 0.22);
+    },
+    sfx_battle(){
+      // Single soft low thud — battle start punctuation
+      thud(VOL_SFX * 0.7, 0.08);
+      tone(80, 'sine', VOL_SFX * 0.3, 0.005, 0.02, 0.12);
+    },
+    sfx_notify(){
+      // Barely-there high ping
+      tone(1200, 'sine', VOL_SFX * 0.18, 0.004, 0.02, 0.06);
+    },
+    sfx_level_up(){
+      arp([329, 415, 523, 659], VOL_SFX * 0.4, 0.12);
+    },
+    sfx_buy(){
+      arp([523, 659], VOL_SFX * 0.3, 0.09);
+    },
+    sfx_contract(){
+      // Ominous descending sine pair
+      sweep(180, 55, VOL_SFX * 0.35, 0.6);
+      setTimeout(()=> tone(55, 'sine', VOL_SFX * 0.2, 0.01, 0.2, 0.4), 300);
+    },
+  };
+
+  // ---- BGM ----
+  // Ambient: three detuned sine waves, extremely quiet, slow LFO
+  // Battle: a single very low sine pulse (60bpm thud feel) — subtle tension
+  function startBgm(type){
+    const ac = getCtx(); if(!ac) return;
+    stopBgm();
+
+    if(type === 'battle'){
+      // Slow pulsing low sine — like a heartbeat, not a drone rave
+      // One oscillator at ~55Hz, amplitude modulated at 1Hz (60bpm feel)
+      const carrier = ac.createOscillator();
+      const carrierGain = ac.createGain();
+      const lfo = ac.createOscillator();
+      const lfoGain = ac.createGain();
+
+      carrier.type = 'sine';
+      carrier.frequency.value = 55;
+      carrierGain.gain.value = 0; // LFO drives the gain
+
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.9;   // ~54bpm pulse
+      lfoGain.gain.value = VOL_BGM * 0.9; // LFO depth — keeps it very quiet
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(carrierGain.gain);
+      carrier.connect(carrierGain);
+      carrierGain.connect(dest());
+
+      // Second harmonic at 110Hz, even quieter, slightly detuned
+      const h2 = ac.createOscillator();
+      const h2g = ac.createGain();
+      h2.type = 'sine'; h2.frequency.value = 110.4;
+      h2g.gain.value = VOL_BGM * 0.3;
+      h2.connect(h2g); h2g.connect(dest());
+
+      carrier.start(); lfo.start(); h2.start();
+      bgmNodes.push(
+        {osc:carrier, gain:carrierGain},
+        {osc:lfo,     gain:lfoGain},
+        {osc:h2,      gain:h2g},
+      );
+
+    } else {
+      // Ambient: three soft sine pads, barely audible, very slow LFO each
+      const pads = [
+        {f:65.4, detune:0,   lfoF:0.08, vol:VOL_BGM},
+        {f:98.0, detune:4,   lfoF:0.11, vol:VOL_BGM * 0.6},
+        {f:130.8,detune:-3,  lfoF:0.06, vol:VOL_BGM * 0.4},
+      ];
+      pads.forEach(p=>{
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        const lfo = ac.createOscillator();
+        const lfoG = ac.createGain();
+        o.type = 'sine';
+        o.frequency.value = p.f;
+        o.detune.value = p.detune;
+        g.gain.value = p.vol;
+        lfo.type = 'sine';
+        lfo.frequency.value = p.lfoF;
+        lfoG.gain.value = p.vol * 0.4; // gentle amplitude wobble
+        lfo.connect(lfoG); lfoG.connect(g.gain);
+        o.connect(g); g.connect(dest());
+        o.start(); lfo.start();
+        bgmNodes.push({osc:o, gain:g, lfo, lfoG});
+      });
+    }
+  }
+
+  function stopBgm(){
+    bgmNodes.forEach(n=>{
+      try{ n.osc.stop(); }catch(e){}
+      try{ if(n.lfo) n.lfo.stop(); }catch(e){}
+    });
+    bgmNodes = [];
+  }
+
+  return {
+    playSfx(name){ try{ if(SOUNDS[name]) SOUNDS[name](); }catch(e){} },
+    playBgm(type){ try{ startBgm(type); }catch(e){} },
+    stopBgm(){ try{ stopBgm(); }catch(e){} },
+    unlock(){ try{ getCtx(); }catch(e){} },
+  };
+})();
+
+const RANK_THRESHOLDS = [
+  {rank:'E',label:'Associate',next:500,cls:'E'},
+  {rank:'D',label:'Grade 4',next:1200,cls:'D'},
+  {rank:'C',label:'Grade 3',next:2500,cls:'C'},
+  {rank:'B',label:'Grade 2',next:5000,cls:'B'},
+  {rank:'A',label:'Grade 1',next:10000,cls:'A'},
+  {rank:'S',label:'Special Grade',next:Infinity,cls:'S'},
+];
+
+// ================================================================
+// PARTY
+// ================================================================
+const PARTY = [
+  {id:'denji',name:'Denji',title:'Chainsaw Devil',emoji:'🪚',
+   role:'Attacker',accent:'#c0392b',
+   desc:'A broke devil hunter fused with Pochita. Reckless, honest, and terrifyingly driven by simple desires.',
+   quote:'"My dream? Toast. Three meals a day. Maybe a girlfriend."',
+   baseStats:{atk:42,def:18,spd:29,crit:25,maxHp:200,maxBlood:200},
+   tags:['Regeneration','Chainsaw Devil','Fear Immunity','Devilman']},
+  {id:'power',name:'Power',title:'Blood Fiend',emoji:'🩸',
+   role:'Wild Card',accent:'#e74c3c',
+   desc:'A Blood Fiend with contempt for teamwork and an unshakeable belief in her own greatness.',
+   quote:'"All shall kneel before Power! All!! Including you!"',
+   baseStats:{atk:38,def:10,spd:36,crit:22,maxHp:170,maxBlood:300},
+   tags:['Blood Manipulation','Berserker','Fiend Body','Selfish']},
+  {id:'aki',name:'Aki',title:'Special Grade Hunter',emoji:'🗡️',
+   role:'Support/Control',accent:'#2471a3',
+   desc:'Stoic, reliable, and quietly grieving. Carries contracts with three devils at enormous cost.',
+   quote:'"If you die before me, I\'ll never forgive you."',
+   baseStats:{atk:35,def:30,spd:25,crit:14,maxHp:180,maxBlood:150},
+   tags:['Fox Devil','Future Devil','Curse Devil','Katana Style']},
+  {id:'makima',name:'Makima',title:'Control Devil',emoji:'👁️',
+   role:'Commander',accent:'#c39bd3',
+   desc:'The head of Division 4. Unreadable, terrifying, and strangely warm. No one knows her true objective.',
+   quote:'"Good. You\'re more useful than I expected."',
+   baseStats:{atk:99,def:99,spd:99,crit:60,maxHp:9999,maxBlood:9999},
+   tags:['Control Devil','Domination','Unkillable','Mysterious']},
+];
+
+// ================================================================
+// CONTRACTS
+// ================================================================
+const CONTRACTS = [
+  {
+    id:'fox',devil:'Fox Devil',emoji:'🦊',
+    ability:'Fox Devil Strike',
+    abilityDesc:'Summon the Fox Devil\'s jaws to devour one enemy. Massive single-target damage.',
+    desc:'The Fox Devil agrees to lend power, but requires offerings. She is selective about who she answers.',
+    cost:'Permanent -8 DEF (body offered as snack)',
+    debuffs:{def:-8},
+    battleSkill:{name:'FOX DEVIL STRIKE',cost:40,dmgMult:2.8,type:'curse'},
+    signed:false,
+  },
+  {
+    id:'future',devil:'Future Devil',emoji:'🔮',
+    ability:'Foresight',
+    abilityDesc:'See 3 seconds into the future. Grants a 60% chance to evade the next enemy attack completely.',
+    desc:'The Future Devil has already seen this contract. "The future is... wonderful," it says.',
+    cost:'Permanent -15 SPD (the knowledge slows you down)',
+    debuffs:{spd:-15},
+    battleSkill:{name:'FORESIGHT',cost:30,dmgMult:0,type:'support',effect:'evade'},
+    signed:false,
+  },
+  {
+    id:'curse',devil:'Curse Devil',emoji:'💀',
+    ability:'Nail Curse',
+    abilityDesc:'Drive three cursed nails into a target. Third nail summons the Curse Devil for massive damage.',
+    desc:'Each use shortens your own lifespan. The Curse Devil doesn\'t care.',
+    cost:'Permanent -20 MaxHP (life force consumed)',
+    debuffs:{maxHp:-20},
+    battleSkill:{name:'NAIL CURSE',cost:55,dmgMult:3.5,type:'curse'},
+    signed:false,
+  },
+  {
+    id:'spider',devil:'Spider Devil',emoji:'🕷️',
+    ability:'Web Bind',
+    abilityDesc:'Bind the enemy in devil-web. Reduces enemy ATK by 30% for 3 turns.',
+    desc:'The Spider Devil wants something you carry. A scent. A memory. You\'re not sure which.',
+    cost:'Permanent -10 ATK (power drained as payment)',
+    debuffs:{atk:-10},
+    battleSkill:{name:'WEB BIND',cost:35,dmgMult:0,type:'support',effect:'weaken'},
+    signed:false,
+  },
+];
+
+// ================================================================
+// QUESTS
+// ================================================================
+const MAIN_QUESTS = [
+  {
+    id:'mq1',type:'main',title:'CONTRACT SIGNED IN BLOOD',
+    giver:'makima',giverName:'Makima',
+    desc:'Makima recruits you into Division 4. Your first assignment: clear a Rat Devil nest in Nerima district. Simple enough.',
+    diff:'easy',expReward:300,moneyReward:5000,unlockNext:'mq2',
+    enemy:{name:'Rat Devil',emoji:'🐀',hp:150,atk:20,def:8,reward:'Rat Devil eliminated.'},
+    steps:[
+      {type:'dialogue',speaker:'makima',line:'Makima slides a manila folder across her desk. The photo inside is not pleasant.',text:'"You start today. Nerima ward. Rat Devil — low tier, shouldn\'t be a problem for someone with your... condition."'},
+      {type:'dialogue',speaker:'denji',text:'"Can I get paid upfront?" She smiles. It doesn\'t reach her eyes.'},
+      {type:'choice',choices:[
+        {label:'Accept immediately',consequence:'good',text:'You grab the folder. First mission. You feel something like excitement.'},
+        {label:'Negotiate for more pay',consequence:'bad',text:'"The rate is fixed." Her smile doesn\'t change. You stop negotiating.'},
+        {label:'Ask what happens if you fail',consequence:'neutral',text:'"You won\'t," she says. It sounds like a fact, not encouragement.'},
+      ]},
+      {type:'battle',enemyIdx:0},
+    ]
+  },
+  {
+    id:'mq2',type:'main',title:'THE BAT AND THE BLOOD',
+    giver:'makima',giverName:'Makima',
+    desc:'Power went rogue chasing a scent and got herself partially eaten. The Bat Devil is at the outskirts. Go retrieve her.',
+    diff:'normal',expReward:600,moneyReward:12000,unlockNext:'mq3',
+    enemy:{name:'Bat Devil',emoji:'🦇',hp:380,atk:35,def:15,reward:'Bat Devil destroyed.'},
+    steps:[
+      {type:'dialogue',speaker:'aki',text:'"Power went out last night without clearance." He lights a cigarette. "She\'s inside the Bat Devil."'},
+      {type:'dialogue',speaker:'power',text:'A muffled voice from inside the giant bat: "THIS IS FINE. POWER HAS A PLAN."'},
+      {type:'choice',choices:[
+        {label:'Charge the Bat Devil directly',consequence:'good',text:'Denji revs his chainsaws and dives in. The Bat Devil did not expect this.'},
+        {label:'Try to reason with the Bat Devil',consequence:'bad',text:'The Bat Devil eats you a little. This was a bad idea.'},
+        {label:'Yell encouragement at Power',consequence:'neutral',text:'"POWER JUST TEAR YOUR WAY OUT!" "...THAT IS ACTUALLY A GOOD IDEA."'},
+      ]},
+      {type:'battle',enemyIdx:1},
+    ]
+  },
+  {
+    id:'mq3',type:'main',title:'FLOOR 8 FOREVER',
+    giver:'makima',giverName:'Makima',
+    desc:'A hotel in Asakusa is reported missing. Guests keep exiting on floor 8. The Eternity Devil has the whole team trapped.',
+    diff:'hard',expReward:1200,moneyReward:25000,unlockNext:'mq4',
+    enemy:{name:'Eternity Devil',emoji:'∞',hp:700,atk:48,def:28,reward:'Eternity Devil defeated. The hotel is freed.'},
+    steps:[
+      {type:'sys',text:'DAY 3 — FLOOR 8. AGAIN. The elevator plays the same jingle every time.'},
+      {type:'dialogue',speaker:'power',text:'"Power has eaten all of the vending machine food. Power is bored. ENTERTAIN ME."'},
+      {type:'dialogue',speaker:'aki',text:'"I\'ve mapped every room. There\'s no exit. The Devil\'s core is somewhere on this floor — we need to draw it out."'},
+      {type:'choice',choices:[
+        {label:'Transform and go berserk until it surrenders',consequence:'good',text:'Denji transforms and starts chainsawing every surface. The Eternity Devil screams. It works.'},
+        {label:'Set a trap using Power\'s blood',consequence:'neutral',text:'Power bleeds onto the floor dramatically. "FOR THE STRATEGY!" The plan sort of works.'},
+        {label:'Ask the Devil to just let you go',consequence:'bad',text:'It does not let you go. You wasted three hours.'},
+      ]},
+      {type:'battle',enemyIdx:2},
+    ]
+  },
+  {
+    id:'mq4',type:'main',title:'DARKNESS ABSOLUTE',
+    giver:'makima',giverName:'Makima',
+    desc:'The mission takes you somewhere that should not exist. Makima says it\'s a rescue operation. You are not sure you believe her.',
+    diff:'extreme',expReward:3000,moneyReward:100000,unlockNext:null,
+    enemy:{name:'Darkness Devil',emoji:'🌑',hp:1500,atk:90,def:60,reward:'You survived. Barely.'},
+    steps:[
+      {type:'sys',text:'LOCATION: REDACTED. TIME: UNKNOWN. OBJECTIVE: UNCLEAR.'},
+      {type:'dialogue',speaker:'makima',text:'"Don\'t look directly at it. Stay close to me." She takes your hand. Something is very wrong.'},
+      {type:'dialogue',speaker:'denji',text:'The Darkness Devil does not walk toward you. It is simply — closer than it was.'},
+      {type:'choice',choices:[
+        {label:'Trust Makima',consequence:'neutral',text:'You stay close. Her grip on your hand tightens. You feel a chill that has nothing to do with the Devil.'},
+        {label:'Charge alone',consequence:'good',text:'Suicidal. Reckless. Somehow this specific thing works because you\'re Denji.'},
+        {label:'Run',consequence:'bad',text:'There is nowhere to run. Everything is darkness.'},
+      ]},
+      {type:'battle',enemyIdx:3},
+    ]
+  },
+];
+
+const SIDE_QUESTS = [
+  {
+    id:'sq1',type:'side',title:'MEOWY SITUATION',
+    giver:'power',giverName:'Power',
+    desc:'"A CAT — A NORMAL CAT — has looked at Power disrespectfully. You will retrieve it immediately." Power hands you a hand-drawn map.',
+    diff:'easy',expReward:150,moneyReward:3000,unlockNext:null,
+    requiresMain:'mq1',
+    enemy:{name:'Stray Cat Gang',emoji:'🐱',hp:100,atk:12,def:5,reward:'Cats apprehended. Power declares victory.'},
+    steps:[
+      {type:'dialogue',speaker:'power',text:'"The cat — MEOWY — has gone somewhere. You will retrieve it. This is the most important mission ever assigned to anyone."'},
+      {type:'choice',choices:[
+        {label:'Take the mission seriously',consequence:'good',text:'Denji: "On it." (He will absolutely do this for her.)'},
+        {label:'"Power you literally have Meowy right there"',consequence:'neutral',text:'Power looks down. Meowy is in her arms. "...Irrelevant. A SECOND cat has escaped."'},
+        {label:'Refuse',consequence:'bad',text:'Power bites your arm. You take the mission.'},
+      ]},
+      {type:'battle',enemyIdx:4},
+    ]
+  },
+  {
+    id:'sq2',type:'side',title:'THE CIGARETTE DEBT',
+    giver:'aki',giverName:'Aki',
+    desc:'Aki has run out of cigarettes and a supplier owes him money. He won\'t ask directly. He just stares at you until you understand.',
+    diff:'normal',expReward:300,moneyReward:8000,unlockNext:null,
+    requiresMain:'mq2',
+    enemy:{name:'Debt Collector Devil',emoji:'💰',hp:250,atk:28,def:18,reward:'Debt collected. Aki lights a cigarette silently.'},
+    steps:[
+      {type:'dialogue',speaker:'aki',text:'"The debt is... minor. The individual is less minor." He exhales smoke. "You don\'t have to help."'},
+      {type:'dialogue',speaker:'denji',text:'"I\'ll help." Aki nods once. This is how Aki says thank you.'},
+      {type:'choice',choices:[
+        {label:'Fight the debt collectors',consequence:'good',text:'Direct. Efficient. Aki approves of this approach.'},
+        {label:'Try to negotiate',consequence:'neutral',text:'It doesn\'t work but you learn some interesting things about Tokyo\'s underground.'},
+        {label:'Ask Makima to help',consequence:'bad',text:'"Do not involve Makima in this." Aki\'s expression is unreadable.'},
+      ]},
+      {type:'battle',enemyIdx:5},
+    ]
+  },
+  {
+    id:'sq3',type:'side',title:'HIMENO\'S GHOST',
+    giver:'aki',giverName:'Aki',
+    desc:'Aki asks you to visit a memorial site. He won\'t say why. There are reports of a Ghost Devil sighting nearby.',
+    diff:'hard',expReward:700,moneyReward:15000,unlockNext:null,
+    requiresMain:'mq3',
+    enemy:{name:'Ghost Devil',emoji:'👻',hp:500,atk:50,def:20,reward:'Ghost Devil purified. Aki stands at the memorial for a long time.'},
+    steps:[
+      {type:'sys',text:'HIMENO MEMORIAL — OUTSKIRTS — LATE EVENING'},
+      {type:'dialogue',speaker:'aki',text:'"She made a contract with the Ghost Devil. Full contract — gave her eye. Eventually gave... everything." A long pause. "The Ghost Devil is still out there."'},
+      {type:'dialogue',speaker:'denji',text:'You don\'t say anything. Sometimes there\'s nothing to say.'},
+      {type:'choice',choices:[
+        {label:'Handle the Devil for Aki',consequence:'good',text:'Aki doesn\'t argue. He stands back and watches. His expression is complicated.'},
+        {label:'Fight alongside Aki',consequence:'good',text:'"I can handle it." "I know. But you don\'t have to."'},
+        {label:'Ask about Himeno',consequence:'neutral',text:'"She was my partner." He says nothing more. You don\'t push.'},
+      ]},
+      {type:'battle',enemyIdx:6},
+    ]
+  },
+];
+
+// ================================================================
+// ENEMIES
+// ================================================================
+const ENEMIES = [
+  {name:'Rat Devil',emoji:'🐀',hp:240,atk:28,def:11,strategy:'basic'},       // 0 mq1
+  {name:'Bat Devil',emoji:'🦇',hp:450,atk:50,def:18,strategy:'aggressive'}, // 1 mq2
+  {name:'Eternity Devil',emoji:'∞',hp:800,atk:65,def:28,strategy:'tanky'},  // 2 mq3
+  {name:'Darkness Devil',emoji:'🌑',hp:1600,atk:110,def:65,strategy:'elite'},// 3 mq4
+  {name:'Stray Cat Gang',emoji:'🐱',hp:150,atk:18,def:7,strategy:'basic'},  // 4 sq1
+  {name:'Debt Collector Devil',emoji:'💰',hp:300,atk:40,def:16,strategy:'balanced'}, // 5 sq2
+  {name:'Ghost Devil',emoji:'👻',hp:560,atk:62,def:21,strategy:'evasive'},    // 6 sq3
+];
+
+// ================================================================
+// SHOP ITEMS
+// ================================================================
+const SHOP_ITEMS = [
+  {id:'toast',name:'Convenience Store Toast',emoji:'🍞',price:500,desc:'Denji\'s one true love. Restores 50 HP.',effect:'+50 HP',
+   fn:()=>{G.hp=Math.min(G.maxHp,G.hp+50);AudioManager.playSfx('sfx_buy');notify('Ate toast. +50 HP','good')}},
+  {id:'blood_bag',name:'Emergency Blood Bag',emoji:'🩸',price:800,desc:'Restores 80 Blood.',effect:'+80 BLOOD',
+   fn:()=>{G.blood=Math.min(G.maxBlood,G.blood+80);AudioManager.playSfx('sfx_buy');notify('Blood restored. +80 Blood','good')}},
+  {id:'cigarette',name:'Box of Cigarettes (Aki\'s Brand)',emoji:'🚬',price:1200,desc:'Gives to Aki. Increases DEF permanently.',effect:'+8 DEF, +8 SPD (permanent)',
+   fn:()=>{G.baseDef+=8;G.baseSpd+=8;applyStats();AudioManager.playSfx('sfx_buy');notify('Aki nods. +8 DEF, +8 SPD','good')}},
+  {id:'ramen',name:'Tonkotsu Ramen',emoji:'🍜',price:1500,desc:'A full meal. Restores HP and Blood.',effect:'+80 HP, +30 Blood',
+   fn:()=>{G.hp=Math.min(G.maxHp,G.hp+80);G.blood=Math.min(G.maxBlood,G.blood+30);AudioManager.playSfx('sfx_buy');notify('Ate ramen. +80 HP, +30 Blood','good')}},
+  {id:'chainsaw_oil',name:'Chainsaw Oil',emoji:'⛽',price:2500,desc:'Lubricates the chainsaws. Increases ATK permanently.',effect:'+12 ATK (permanent)',
+   fn:()=>{G.baseAtk+=12;applyStats();AudioManager.playSfx('sfx_buy');notify('ATK increased! +12 ATK','good')}},
+  {id:'armor_plate',name:'Scrap Chest Plate',emoji:'🛡️',price:3500,desc:'Salvaged armor. Increases DEF and MaxHP.',effect:'+15 DEF, +30 MaxHP (permanent)',
+   fn:()=>{G.baseDef+=15;G.bonusMaxHp=(G.bonusMaxHp||0)+30;applyStats();AudioManager.playSfx('sfx_buy');notify('DEF and MaxHP increased!','good')}},
+  {id:'exp_boost',name:'Makima\'s Mission Report',emoji:'📋',price:4000,desc:'Reading completed mission files. +300 EXP.',effect:'+300 EXP',
+   fn:()=>{gainExp(300);AudioManager.playSfx('sfx_buy');notify('Studied reports. +300 EXP','info')}},
+  {id:'full_heal',name:'Emergency Med Kit',emoji:'💊',price:6000,desc:'Full HP and Blood restore plus temporary +5 ATK.',effect:'Full HP & Blood, +5 ATK next fight',
+   fn:()=>{G.hp=G.maxHp;G.blood=G.maxBlood;G.atk+=5;AudioManager.playSfx('sfx_buy');notify('Fully healed and buffed!','good')}},
+  {id:'devil_contract',name:'Devil Pact Scroll',emoji:'📜',price:8000,desc:'Ancient devil contract scroll. +20 MaxHP, +50 MaxBlood.',effect:'+20 MaxHP, +50 MaxBlood (permanent)',
+   fn:()=>{G.bonusMaxHp=(G.bonusMaxHp||0)+20;G.bonusMaxBlood=(G.bonusMaxBlood||0)+50;applyStats();AudioManager.playSfx('sfx_buy');notify('Pact sealed. Reserves increased!','good')}},
+];
+
+// ================================================================
+// BATTLE STATE
+// ================================================================
+let B = {
+  active:false,
+  playerHp:200, playerMaxHp:200,
+  playerBlood:200, playerMaxBlood:200,
+  enemyHp:0, enemyMaxHp:0, enemyAtk:0, enemyDef:0,
+  enemyName:'', enemyEmoji:'',
+  phase:'player', // player | enemy | over
+  nailCount:0,
+  evadeNext:false,
+  enemyWeakened:false, enemyWeakenTurns:0,
+  questRef:null, resolveOnWin:null,
+};
+
+// ================================================================
+// SKILLS
+// ================================================================
+function getSkills(){
+  const skills = [
+    {name:'CHAINSAW SLASH',cost:0,type:'chainsaw',cls:'sk-chainsaw',
+     desc:'Basic chainsaw attack',
+     dmgPrev:()=>{const tf=G.transformed;const base=G.atk*(tf?1.9:0.9);const dmg=Math.round(base+Math.random()*20);return `~${dmg-8}-${dmg}`;},
+     use:()=>{
+       const tf = G.transformed;
+       const base = G.atk * (tf?1.9:0.9);
+       const dmg = Math.round(base + Math.random()*20 + (B.enemyWeakened?base*.2:0));
+       dealDamage(dmg, tf?'⛓ CHAINSAW SLASH — CHAINSAW MAN!':'⚔ Chainsaw Slash!');
+     }},
+    {name:'REV IT UP',cost:30,type:'chainsaw',cls:'sk-chainsaw',
+     desc:'Boost ATK +25 this fight',
+     use:()=>{G.atk+=25;bLog('🔧 Rev It Up — ATK boosted by 25!');updateBHud();endPlayerTurn();}},
+    {name:'BLOOD SPEAR',cost:60,type:'blood',cls:'sk-blood',
+     desc:'Power\'s ranged attack',
+     dmgPrev:()=>{const dmg=Math.round(55+Math.random()*30+(B.enemyWeakened?20:0));return `~${dmg-10}-${dmg}`;},
+     use:()=>{
+       const dmg=Math.round(55+Math.random()*30+(B.enemyWeakened?20:0));
+       dealDamage(dmg,'🩸 Power: BLOOD SPEAR!');
+     }},
+    {name:'NAIL CURSE',cost:85,type:'curse',cls:'sk-curse',
+     desc:'Stack curses — 3rd nail is lethal',
+     dmgPrev:()=>{if(B.nailCount>=2)return'~220-300';return B.nailCount===1?'~60-100':'~30-60';},
+     use:()=>{
+       B.nailCount=(B.nailCount||0)+1;
+       if(B.nailCount>=3){
+         const dmg=Math.round(G.atk*2.6+Math.random()*50);
+         B.nailCount=0;
+         dealDamage(dmg,'💀 CURSE DEVIL MANIFESTS — ANNIHILATE!');
+       } else {
+         const dmg=Math.round(G.atk*0.7+Math.random()*15);
+         dealDamage(dmg,`💀 Nail ${B.nailCount}/3 driven in. Setup: ${dmg} dmg`);
+       }
+     },
+     locked:!G.signedContracts.includes('curse')},
+  ];
+
+  // Add contract skills
+  if(G.signedContracts.includes('fox')){
+    skills.push({name:'FOX DEVIL STRIKE',cost:75,type:'curse',cls:'sk-curse',
+      desc:'Massive fox bite damage',
+      dmgPrev:()=>{const dmg=Math.round(G.atk*2.2+Math.random()*40);return `~${dmg-15}-${dmg}`;},
+      use:()=>{const dmg=Math.round(G.atk*2.2+Math.random()*40);dealDamage(dmg,'🦊 FOX DEVIL — DEVOUR!');}});
+  }
+  if(G.signedContracts.includes('future')){
+    skills.push({name:'FORESIGHT',cost:40,type:'support',cls:'sk-support',
+      desc:'Next enemy attack misses',
+      use:()=>{B.evadeNext=true;bLog('🔮 Foresight — next attack will miss!');endPlayerTurn();}});
+  }
+  if(G.signedContracts.includes('spider')){
+    skills.push({name:'WEB BIND',cost:55,type:'support',cls:'sk-support',
+      desc:'Weaken enemy ATK 40% for 3 turns',
+      use:()=>{B.enemyWeakened=true;B.enemyWeakenTurns=3;bLog('🕷️ Web Bind — enemy ATK reduced for 3 turns!');endPlayerTurn();}});
+  }
+
+  return skills;
+}
+
+// ================================================================
+// APARTMENT SCENES
+// ================================================================
+const APT_SCENES = [
+  {who:'Power 🩸',scene:'Power is sitting in the middle of the living room floor, holding Meowy and staring at the TV even though it\'s off. She refuses to explain.',mood:'neutral',moodLabel:'Suspicious'},
+  {who:'Aki 🗡️',scene:'Aki made breakfast for three without being asked. He\'s already cleaned up and gone to the window. The food is there when you wake up.',mood:'good',moodLabel:'Quietly Caring'},
+  {who:'Power 🩸',scene:'"DENJI. Denji. Denji. There is a bug. In the corner. You must deal with it." She is pointing with her whole arm extended.',mood:'bad',moodLabel:'Dramatic'},
+  {who:'Aki 🗡️',scene:'Aki is at the kitchen table filling out forms. A half-eaten cup of instant noodles sits next to a stack of mission reports.',mood:'neutral',moodLabel:'Working Late'},
+  {who:'Power & Denji',scene:'Power and Denji are arguing loudly about whether the TV remote belongs to "whoever is touching it" or "whoever had it first." Neither will back down.',mood:'bad',moodLabel:'Chaos'},
+  {who:'Aki 🗡️',scene:'Aki leaves a convenience store coffee on your nightstand before you wake up. He is already gone when you open your eyes.',mood:'good',moodLabel:'Thoughtful'},
+  {who:'Power 🩸',scene:'"Power has DECIDED that today is a rest day. For Power. Not for you. You will fetch snacks."',mood:'bad',moodLabel:'Demanding'},
+  {who:'The Apartment',scene:'It\'s quiet. Unusually quiet. For once, everyone is just... existing in the same space without incident. It\'s nice.',mood:'good',moodLabel:'Peaceful'},
+];
+
+const CITY_ENCOUNTER_POOL = [
+  {type:'fight',label:'RANDOM ENCOUNTER',title:'Leech Devil Ambush',desc:'A small Leech Devil attacks from a drainage canal. It won\'t give up easily.',enemyIdx:0},
+  {type:'interact',label:'CITY INTERACTION',title:'Denji sees a dog',desc:'He stops for five full minutes. He is having a moment.'},
+  {type:'interact',label:'CITY INTERACTION',title:'Power picks a fight with a crow',desc:'"IT LOOKED AT ME." You cannot stop this. You can only witness it.'},
+  {type:'fight',label:'DEVIL SIGHTING',title:'Street-level Ghost Devil',desc:'A weak Ghost Devil is scaring civilians. Standard elimination.',enemyIdx:4},
+  {type:'interact',label:'MAKIMA SIGHTING',title:'You see Makima across the street',desc:'She\'s holding a coffee. She looks at you for exactly one second, smiles slightly, and keeps walking. Your heart rate increases.'},
+  {type:'interact',label:'AKI ENCOUNTER',title:'You run into Aki at a shrine',desc:'He\'s visiting the memorial. He sees you. You both nod. Nothing is said. Everything is understood.'},
+  {type:'fight',label:'AMBUSH',title:'Bat Devil Offspring',desc:'Smaller than the parent. Still extremely bad.',enemyIdx:1},
+  {type:'event',label:'CITY EVENT',title:'Devil siren — evacuate the area',desc:'A large-scale devil alert goes out. Civilians scatter. This might become a mission.'},
+  {type:'interact',label:'CITY MOMENT',title:'Convenience store stop',desc:'You buy toast. Two pieces. You eat one and feel genuinely content. This, you think, is fine.'},
+  {type:'interact',label:'POWER MOMENT',title:'Power demands you carry her groceries',desc:'"My arms are tired from being so strong. You carry it."'},
+];
+
+// ================================================================
+// INIT
+// ================================================================
+function startGame(){
+  // Unlock AudioContext on this user gesture
+  AudioManager.unlock();
+  showScreen('game-screen');
+  renderAll();
+  generateAptScenes();
+  generateCityEvents();
+  AudioManager.playBgm('ambient');
+  notify('Welcome to Public Safety Division 4, Devil Hunter.','info');
+}
+
+function loadSave(){
+  const s=localStorage.getItem('csm_save');
+  if(s){
+    try{
+      const data=JSON.parse(s);
+      Object.assign(G,data);
+      startGame();
+      notify('Save loaded. Welcome back, Devil Hunter.','info');
+      // Restore debrief log if available
+      if(G.debriefLog && G.debriefLog.length > 0){
+        const box=document.getElementById('debrief-box');
+        if(box) box.innerHTML=G.debriefLog.join('');
+      }
+    }catch(e){startGame();}
+  }
+  else{notify('No save found. Starting fresh.','info');startGame();}
+}
+
+function save(){
+  try{
+    // Save debrief log state
+    const box=document.getElementById('debrief-box');
+    if(box) G.debriefLog=[...box.innerHTML];
+    localStorage.setItem('csm_save',JSON.stringify(G));
+  }catch(e){console.log('Save error:',e);}
+}
+
+function renderAll(){
+  updateHud();renderParty();renderContracts();
+  renderMainQuests();renderSideQuests();
+  renderShop();renderRanks();renderInventory();
+}
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goTo(loc){
+  document.querySelectorAll('.location-view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.loc-btn').forEach(b=>b.classList.remove('active'));
+  const view = document.getElementById('view-'+loc);
+  const nav = document.getElementById('nav-'+loc);
+  if(view) view.classList.add('active');
+  if(nav) nav.classList.add('active');
+  if(loc==='shop') document.getElementById('shop-balance').textContent='¥ '+G.money.toLocaleString();
+  if(loc==='ranks') renderRanks();
+  if(loc==='inventory') renderInventory();
+}
+
+// ================================================================
+// HUD
+// ================================================================
+function updateHud(){
+  const hpPct=Math.round(G.hp/G.maxHp*100);
+  const bpPct=Math.round(G.blood/G.maxBlood*100);
+  const rankData=getCurrentRankData();
+  const expPct=Math.min(100,Math.round(G.exp/rankData.next*100));
+  document.getElementById('bar-hp').style.width=hpPct+'%';
+  document.getElementById('bar-blood').style.width=bpPct+'%';
+  document.getElementById('bar-exp').style.width=expPct+'%';
+  document.getElementById('val-hp').textContent=G.hp+'/'+G.maxHp;
+  document.getElementById('val-blood').textContent=G.blood+'/'+G.maxBlood;
+  document.getElementById('val-exp').textContent=G.exp+'/'+rankData.next;
+  document.getElementById('hq-atk').textContent=G.atk;
+  document.getElementById('hq-def').textContent=G.def;
+  document.getElementById('hq-spd').textContent=G.spd;
+  document.getElementById('hq-crit').textContent=G.crit;
+  document.getElementById('hud-rank').textContent=G.rank;
+  document.getElementById('hud-money').textContent='¥ '+G.money.toLocaleString();
+}
+
+function getCurrentRankData(){
+  return RANK_THRESHOLDS.find(r=>r.rank===G.rank)||RANK_THRESHOLDS[0];
+}
+
+function applyStats(){
+  G.atk = G.baseAtk;
+  G.def = G.baseDef;
+  G.spd = G.baseSpd;
+  G.crit = G.baseCrit;
+  // Recalculate maxHp from base (250 starting) plus any permanent shop bonuses stored in G.bonusMaxHp
+  G.maxHp = 250 + (G.bonusMaxHp || 0);
+  G.maxBlood = 250 + (G.bonusMaxBlood || 0);
+  // Apply contract debuffs
+  CONTRACTS.forEach(c=>{
+    if(G.signedContracts.includes(c.id)){
+      if(c.debuffs.def)   G.def   += c.debuffs.def;
+      if(c.debuffs.spd)   G.spd   += c.debuffs.spd;
+      if(c.debuffs.atk)   G.atk   += c.debuffs.atk;
+      if(c.debuffs.maxHp) G.maxHp += c.debuffs.maxHp;
+    }
+  });
+  G.hp   = Math.min(G.hp,   G.maxHp);
+  G.blood= Math.min(G.blood, G.maxBlood);
+  updateHud();
+}
+
+// ================================================================
+// APARTMENT
+// ================================================================
+function generateAptScenes(){
+  const shuffled=[...APT_SCENES].sort(()=>Math.random()-.5).slice(0,3);
+  const el=document.getElementById('apt-scenes');
+  el.innerHTML=shuffled.map(s=>`
+    <div class="apt-card" onclick="aptInteract('${s.who}','${s.scene.replace(/'/g,"\\'")}')">
+      <div class="apt-who">${s.who}</div>
+      <div class="apt-scene">"${s.scene}"</div>
+      <div class="apt-mood ${s.mood}">${s.moodLabel}</div>
+    </div>`).join('');
+}
+
+function aptInteract(who, scene){
+  // Show a short reactive line in a temporary overlay-style debrief
+  const reactions = {
+    'Power 🩸': [
+      '"You are witnessing greatness. Take notes."',
+      '"Denji. Sit here. No, closer. For warmth. Not because Power likes you."',
+      '"Power has decided you are acceptable. Do not make Power regret this."',
+    ],
+    'Aki 🗡️': [
+      'He glances up briefly. Sets a cup of coffee in front of you without explanation.',
+      '"Try not to do anything stupid today." A pause. "More stupid than usual."',
+      'He says nothing. But he didn\'t leave the room either. That means something.',
+    ],
+    'Power & Denji': [
+      'You both reach for the remote at the same time. This will take a while.',
+      'Power wins. Obviously. She had already committed to winning before it started.',
+    ],
+    'The Apartment': [
+      'You sit on the floor and eat toast. Outside, the city hums. This is enough.',
+      'Nobody argues for exactly eleven minutes. A record.',
+    ],
+  };
+  const key = Object.keys(reactions).find(k => who.includes(k.replace(/[🩸🗡️]/g,'').trim()));
+  const pool = reactions[key] || ['"..."'];
+  const line = pool[Math.floor(Math.random()*pool.length)];
+
+  // Restore 5 HP for spending time at home
+  G.hp = Math.min(G.maxHp, G.hp + 5);
+  updateHud();
+  notify(`${who}: ${line} (+5 HP)`, 'info');
+  generateAptScenes();
+}
+
+function restAction(){
+  const heal=30;
+  G.hp=Math.min(G.maxHp,G.hp+heal);
+  notify(`Rested. +${heal} HP`,'good');
+  updateHud();save();
+}
+
+function trainAction(){
+  gainExp(10);
+  notify('Trained. +10 EXP','info');
+}
+
+// ================================================================
+// QUEST SYSTEM
+// ================================================================
+function switchQuestTab(tab,btn){
+  ['main','side','debrief'].forEach(t=>{
+    document.getElementById('quest-panel-'+t).style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.qtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function renderMainQuests(){
+  const el=document.getElementById('main-quest-list');
+  if(!el) return;
+  el.innerHTML=MAIN_QUESTS.map((q,i)=>{
+    const done=G.completedQuests.includes(q.id);
+    const active=G.activeQuest===q.id;
+    const unlocked=i===0||(i>0&&G.completedQuests.includes(MAIN_QUESTS[i-1].id));
+    let cls=unlocked?'available':'locked';
+    if(done)cls='done';if(active)cls='active-mission';
+    return `<div class="quest-card ${cls}" onclick="${unlocked&&!done?`startQuest('${q.id}')`:''}" style="${!unlocked||done?'':'cursor:pointer'}">
+      <div class="qlabel ${done?'done':'main'}">${done?'✓ DONE':'MAIN'}</div>
+      <div class="quest-title">${q.title}</div>
+      <div class="quest-giver ${q.giver}">ASSIGNED BY: ${q.giverName.toUpperCase()}</div>
+      <div class="quest-desc">${q.desc}</div>
+      <div class="quest-meta">
+        <span class="qdiff ${q.diff}">${q.diff.toUpperCase()}</span>
+        <span class="qreward">⭐ ${q.expReward} EXP · ¥${q.moneyReward.toLocaleString()}</span>
+        ${!unlocked?'<span style="font-size:11px;color:var(--muted)">🔒 Complete previous mission first</span>':''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSideQuests(){
+  const el=document.getElementById('side-quest-list');
+  if(!el)return;
+  el.innerHTML=SIDE_QUESTS.map(q=>{
+    const done=G.completedQuests.includes(q.id);
+    const unlocked=G.completedQuests.includes(q.requiresMain);
+    let cls=unlocked?'available':'locked';
+    if(done)cls='done';
+    return `<div class="quest-card ${cls}" onclick="${unlocked&&!done?`startQuest('${q.id}')`:''}" style="${!unlocked||done?'':'cursor:pointer'}">
+      <div class="qlabel ${done?'done':'side'}">${done?'✓ DONE':'SIDE'}</div>
+      <div class="quest-title">${q.title}</div>
+      <div class="quest-giver ${q.giver}">FROM: ${q.giverName.toUpperCase()}</div>
+      <div class="quest-desc">${q.desc}</div>
+      <div class="quest-meta">
+        <span class="qdiff ${q.diff}">${q.diff.toUpperCase()}</span>
+        <span class="qreward">⭐ ${q.expReward} EXP · ¥${q.moneyReward.toLocaleString()}</span>
+        ${!unlocked?'<span style="font-size:11px;color:var(--muted)">🔒 Unlock by progressing main story</span>':''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function startQuest(id){
+  const q=[...MAIN_QUESTS,...SIDE_QUESTS].find(x=>x.id===id);
+  if(!q)return;
+  G.activeQuest=id;
+  G.questStep=0;
+  renderMainQuests();renderSideQuests();
+  notify(`Mission accepted: ${q.title}`,'info');
+  goTo('hq');
+  // Clear and start dialogue in debrief
+  switchQuestTab('debrief',document.querySelectorAll('.qtab')[2]);
+  runQuestStep(q,0);
+  save();
+}
+
+function runQuestStep(q,step){
+  if(!q||step>=q.steps.length){questComplete(q);return;}
+  const s=q.steps[step];
+  const box=document.getElementById('debrief-box');
+  G.questStep=step;
+
+  if(s.type==='sys'){
+    appendDebrief(`<div class="dl-entry dl-sys">${s.text}</div>`);
+    setTimeout(()=>runQuestStep(q,step+1),700);
+  }
+  else if(s.type==='dialogue'){
+    appendDebrief(`<div class="dl-entry dl-${s.speaker}">
+      <div class="dl-speaker">${speakerLabel(s.speaker)}</div>
+      <div class="dl-story">${s.text}</div></div>`);
+    setTimeout(()=>runQuestStep(q,step+1),900);
+  }
+  else if(s.type==='choice'){
+    const choiceHtml=`<div class="dl-entry">
+      <div class="choices">${s.choices.map((c,i)=>
+        `<button class="choice-btn consequence-${c.consequence}" onclick="pickChoice('${q.id}',${step},${i})">${c.label}</button>`
+      ).join('')}</div></div>`;
+    appendDebrief(choiceHtml);
+  }
+  else if(s.type==='battle'){
+    const e=ENEMIES[s.enemyIdx];
+    appendDebrief(`<div class="dl-entry dl-battle"><strong>⚔ COMBAT INITIATED — ${e.name.toUpperCase()}</strong></div>`);
+    setTimeout(()=>startBattle(e,q,step),600);
+  }
+}
+
+function pickChoice(qId,step,choiceIdx){
+  const q=[...MAIN_QUESTS,...SIDE_QUESTS].find(x=>x.id===qId);
+  if(!q)return;
+  const choice=q.steps[step].choices[choiceIdx];
+  // Remove choice buttons
+  document.querySelectorAll('.choices').forEach(el=>el.remove());
+  appendDebrief(`<div class="dl-entry dl-denji">
+    <div class="dl-speaker" style="color:var(--gold)">▶ ${choice.label}</div>
+    <div class="dl-story">${choice.text}</div></div>`);
+
+  // Apply REAL consequence effects based on consequence type
+  if(choice.consequence==='bad'){
+    G.hp   = Math.max(1, G.hp - 25);
+    G.blood= Math.max(0, G.blood - 30);
+    AudioManager.playSfx('sfx_hit');
+    notify('Poor decision. -25 HP, -30 Blood','bad');
+  } else if(choice.consequence==='good'){
+    G.blood= Math.min(G.maxBlood, G.blood + 40);
+    gainExp(25);
+    notify('Excellent choice. +40 Blood, +25 EXP','good');
+  } else {
+    // neutral — small blood restore, nothing else
+    G.blood= Math.min(G.maxBlood, G.blood + 15);
+    notify('...Fair enough. +15 Blood','info');
+  }
+  updateHud();
+  checkTransformState();
+  // All choices still advance to the next step — but the stat consequences are now real
+  setTimeout(()=>runQuestStep(q,step+1),700);
+}
+
+function appendDebrief(html){
+  const box=document.getElementById('debrief-box');
+  box.style.minHeight='200px';
+  box.style.color='var(--text)';
+  box.innerHTML+=html;
+  box.scrollTop=box.scrollHeight;
+}
+
+function questComplete(q){
+  appendDebrief(`<div class="dl-entry dl-special">✅ MISSION COMPLETE — ${q.title}</div>`);
+  appendDebrief(`<div class="dl-entry dl-win">REWARD: +${q.expReward} EXP · +¥${q.moneyReward.toLocaleString()}</div>`);
+  G.completedQuests.push(q.id);
+  G.activeQuest=null;
+  G.money+=q.moneyReward;
+  gainExp(q.expReward);
+  renderMainQuests();renderSideQuests();
+  updateHud();save();
+}
+
+function speakerLabel(s){
+  const m={makima:'Makima',power:'Power',aki:'Aki',denji:'Denji',himeno:'Himeno'};
+  return m[s]||s;
+}
+
+// ================================================================
+// CITY
+// ================================================================
+function generateCityEvents(){
+  const pool=[...CITY_ENCOUNTER_POOL].sort(()=>Math.random()-.5).slice(0,4);
+  G.dayEvents=pool;
+  renderCityEvents();
+}
+
+function renderCityEvents(){
+  const el=document.getElementById('city-events-list');
+  el.innerHTML=G.dayEvents.map((e,i)=>`
+    <div class="city-event" onclick="triggerCityEvent(${i})">
+      <div class="ce-type ${e.type}">${e.label}</div>
+      <div class="ce-title">${e.title}</div>
+      <div class="ce-desc">${e.desc}</div>
+    </div>`).join('');
+}
+
+function triggerCityEvent(i){
+  const e=G.dayEvents[i];
+  if(e.type==='fight'){
+    const enemy=ENEMIES[e.enemyIdx];
+    notify(`Encounter: ${enemy.name}`,'bad');
+    startBattle(enemy,null,-1);
+  } else {
+    notify(e.title,'info');
+    G.dayEvents.splice(i,1);
+    renderCityEvents();
+  }
+}
+
+function randomCityFight(){
+  const fightEnemies=[ENEMIES[0],ENEMIES[4]];
+  const e=fightEnemies[Math.floor(Math.random()*fightEnemies.length)];
+  startBattle(e,null,-1);
+}
+
+// ================================================================
+// BATTLE SYSTEM
+// ================================================================
+function startBattle(enemy, questRef, questStep){
+  B = {
+    active:true,
+    playerHp:G.hp, playerMaxHp:G.maxHp,
+    playerBlood:G.blood, playerMaxBlood:G.maxBlood,
+    enemyHp:enemy.hp, enemyMaxHp:enemy.hp,
+    enemyAtk:enemy.atk, enemyDef:enemy.def,
+    enemyName:enemy.name, enemyEmoji:enemy.emoji,
+    phase:'player',
+    nailCount:0, evadeNext:false,
+    enemyWeakened:false, enemyWeakenTurns:0,
+    questRef, questStep,
+    currentEnemy:enemy,
+  };
+  document.getElementById('b-mission-name').textContent=enemy.name.toUpperCase();
+  document.getElementById('b-log-box').innerHTML='';
+  updateBHud();
+  renderBSkills();
+  showScreen('battle-screen');
+  AudioManager.playSfx('sfx_battle');
+  AudioManager.playBgm('battle');
+  bLog(`⚔ ${enemy.name} appears!`);
+  bLog('Your turn. Choose a skill.');
+}
+
+function updateBHud(){
+  const pp=Math.round(B.playerHp/B.playerMaxHp*100);
+  const ep=Math.round(Math.max(0,B.enemyHp)/B.enemyMaxHp*100);
+  const bp=Math.round(B.playerBlood/B.playerMaxBlood*100);
+  document.getElementById('b-php').style.width=pp+'%';
+  document.getElementById('b-pblood').style.width=bp+'%';
+  document.getElementById('b-ehp').style.width=Math.max(0,ep)+'%';
+  document.getElementById('b-pname').textContent=G.transformed?'CHAINSAW MAN':'DENJI';
+  document.getElementById('b-part').textContent=G.transformed?'⛓':'🧍';
+  document.getElementById('b-ename').textContent=B.enemyName;
+  document.getElementById('b-eart').textContent=B.enemyEmoji;
+  document.getElementById('b-php-txt').textContent=`${Math.max(0,Math.round(B.playerHp))} / ${B.playerMaxHp}`;
+  document.getElementById('b-pblood-txt').textContent=`${Math.round(B.playerBlood)} / ${B.playerMaxBlood}`;
+  document.getElementById('b-ehp-txt').textContent=`${Math.max(0,Math.round(B.enemyHp))} / ${B.enemyMaxHp}`;
+  document.getElementById('b-turn-label').textContent=B.phase==='player'?'Your turn':'Enemy turn...';
+  document.getElementById('b-pstatus').textContent=G.transformed?'CHAINSAW DEVIL MODE':'';
+  document.getElementById('b-estatus').textContent=B.enemyWeakened?`WEAKENED (${B.enemyWeakenTurns} turns)`:'';
+}
+
+function renderBSkills(){
+  const skills=getSkills();
+  const el=document.getElementById('b-skills');
+  
+  // Build transform button
+  // Allow deactivation while transformed even if it's not the player's phase.
+  let transformDisabled = '';
+  if(!G.transformed){
+    if(B.playerBlood < 100 || B.phase !== 'player') transformDisabled = 'disabled';
+  }
+  const transformBtn=`<button class="sk-btn sk-transform" id="b-transform-btn" onclick="triggerTransform()" ${transformDisabled}>
+    ⛓ ${G.transformed?'DEACTIVATE':'TRANSFORM'}
+    <span class="sk-cost">BLOOD: 100</span>
+    <span class="sk-desc">${G.transformed?'Cancel transformation':'Activate Chainsaw Devil mode'}</span>
+  </button>`;
+  
+  // Build skill buttons
+  const skillBtns=skills.map((s,i)=>{
+    const disabled=(s.cost>B.playerBlood||B.phase!=='player'||s.locked)?'disabled':'';
+    const dmgPrev=s.dmgPrev?` [${s.dmgPrev()}]`:'';
+    return `<button class="sk-btn ${s.cls||''}" onclick="useSkill(${i})" ${disabled}>
+      ${s.name}
+      <span class="sk-cost">${s.cost>0?`BLOOD: ${s.cost}`:'FREE'}</span>
+      <span class="sk-desc">${s.desc}${dmgPrev}</span>
+    </button>`;
+  }).join('');
+  
+  el.innerHTML=transformBtn+skillBtns;
+}
+
+function useSkill(i){
+  if(B.phase!=='player')return;
+  const skills=getSkills();
+  const s=skills[i];
+  if(!s||s.cost>B.playerBlood||s.locked)return;
+  B.playerBlood-=s.cost;
+  // If skill cost reduced battle blood to 0, ensure transform deactivates immediately
+  checkTransformState();
+  B.phase='enemy';
+  renderBSkills();
+  s.use();
+}
+
+function dealDamage(dmg, msg){
+  B.enemyHp-=dmg;
+  bLog(`${msg} — ${dmg} damage dealt!`);
+  AudioManager.playSfx('sfx_hit');
+  const el=document.getElementById('b-enemy-ent');
+  el.classList.add('shake','hit-flash');
+  setTimeout(()=>el.classList.remove('shake','hit-flash'),400);
+  updateBHud();
+  if(B.enemyHp<=0){setTimeout(battleWin,600);}
+  else{
+    // Drain transformation blood before enemy turn
+    if(G.transformed){
+      B.playerBlood -= 30;
+      bLog('⛓ Transformation drains 30 BLOOD!');
+      if(B.playerBlood <= 0){
+        G.transformed=false;
+        document.getElementById('transform-btn').classList.remove('on');
+        B.playerBlood=0;
+        bLog('💀 TRANSFORMATION ENDED — Out of blood!');
+        updateBHud();
+        setTimeout(battleLose,1200);
+        return;
+      }
+      updateBHud();
+    }
+    setTimeout(enemyTurn,900);
+  }
+}
+
+function endPlayerTurn(){
+  // Drain blood while transformed
+  if(G.transformed){
+    B.playerBlood -= 30;
+    bLog('⚔ Transformation drains 30 BLOOD!');
+    if(B.playerBlood <= 0){
+      G.transformed=false;
+      document.getElementById('transform-btn').classList.remove('on');
+      B.playerBlood=0;
+      bLog('💀 TRANSFORMATION ENDED — Out of blood!');
+      updateBHud();
+      renderBSkills();
+      setTimeout(battleLose,1200);
+      return;
+    }
+  }
+  B.phase='enemy';
+  updateBHud();
+  setTimeout(enemyTurn,800);
+}
+
+function enemyTurn(){
+  if(B.evadeNext){
+    B.evadeNext=false;
+    bLog(`👁 Future Devil — ${B.enemyName}'s attack misses completely!`);
+    updateBHud();
+    setTimeout(startPlayerTurn,600);
+    return;
+  }
+  // Enemy strategy determines behavior
+  const enemy = B.currentEnemy;
+  let atkMod = B.enemyWeakened ? 0.6 : 1;
+  let dmgType = 'normal';
+  
+  // Strategy-based behaviors - more aggressive
+  if(enemy.strategy === 'aggressive' && B.enemyHp > B.enemyMaxHp * 0.5) atkMod *= 1.6; // triggers sooner
+  else if(enemy.strategy === 'evasive' && Math.random() < 0.35) {atkMod *= 0; dmgType = 'dodge';} // 35% dodge chance
+  else if(enemy.strategy === 'tanky') atkMod *= 1.25; // stronger defense
+  else if(enemy.strategy === 'elite' && B.enemyHp < B.enemyMaxHp * 0.65) atkMod *= 1.5; // desperation triggers earlier
+  
+  if(B.enemyWeakened){B.enemyWeakenTurns--;if(B.enemyWeakenTurns<=0)B.enemyWeakened=false;}
+  const def = G.def + (G.transformed?8:0);
+  const rawDmg = Math.round((B.enemyAtk*atkMod) + Math.random()*20); // increased variance
+  const dmg = Math.max(1, rawDmg - Math.floor(def*0.28)); // slightly less DEF reduction
+  
+  if(dmgType === 'dodge'){
+    bLog(`🏃 ${B.enemyName} evades your position!`);
+    setTimeout(startPlayerTurn,500);
+    return;
+  }
+  
+  // Crit chance - enemies crit more often
+  const isCrit = Math.random()*100 < (G.crit * 0.6); // 0.6x player crit (less reduction)
+  const finalDmg = isCrit ? Math.round(dmg*1.8) : dmg; // stronger crits
+  B.playerHp -= finalDmg;
+  if(G.transformed) B.playerHp=Math.min(B.playerMaxHp,B.playerHp+(B.playerMaxHp*0.03)); // weaker regen (3% instead of 5%)
+  bLog(`💢 ${B.enemyName} attacks — ${finalDmg} damage!${isCrit?' CRITICAL!':''}`);
+  const el=document.getElementById('b-player-ent');
+  el.classList.add('shake');
+  setTimeout(()=>el.classList.remove('shake'),400);
+  updateBHud();
+  if(B.playerHp<=0){setTimeout(battleLose,600);}
+  else{setTimeout(startPlayerTurn,500);}
+}
+
+function startPlayerTurn(){
+  B.phase='player';
+  updateBHud();renderBSkills();
+  bLog('--- Your turn ---');
+}
+
+function battleWin(){
+  AudioManager.playSfx('sfx_victory');
+  AudioManager.stopBgm();
+  bLog(`✅ VICTORY — ${B.enemyName} eliminated!`);
+  G.hp=Math.max(1,Math.round(B.playerHp));
+  G.blood=Math.round(B.playerBlood);
+  G.atk=G.baseAtk; // reset fight-only buffs
+  B.active=false;
+  applyStats();
+  // City fight reward
+  if(!B.questRef){
+    const expGain=80+Math.floor(Math.random()*60);
+    const moneyGain=1000+Math.floor(Math.random()*2000);
+    G.money+=moneyGain;
+    gainExp(expGain);
+    bLog(`Patrol reward: +${expGain} EXP · +¥${moneyGain}`);
+    setTimeout(()=>{showScreen('game-screen');AudioManager.playBgm('ambient');goTo('city');},1200);
+  } else {
+    setTimeout(()=>{
+      showScreen('game-screen');
+      AudioManager.playBgm('ambient');
+      goTo('hq');
+      switchQuestTab('debrief',document.querySelectorAll('.qtab')[2]);
+      const q=B.questRef;
+      appendDebrief(`<div class="dl-entry dl-win">⚔ ${B.enemyName} defeated!</div>`);
+      runQuestStep(q, B.questStep+1);
+    },1200);
+  }
+  save();
+}
+
+function battleLose(){
+  AudioManager.playSfx('sfx_defeat');
+  AudioManager.stopBgm();
+  bLog('💀 You were defeated. Denji regenerates — barely.');
+  G.hp=Math.round(G.maxHp*0.12);
+  G.blood=Math.round(G.maxBlood*0.25);
+  G.atk=G.baseAtk;
+  B.active=false;
+  applyStats();
+  updateHud();save();
+  setTimeout(()=>{showScreen('game-screen');AudioManager.playBgm('ambient');goTo('apartment');notify('Defeated. Return to base.','bad');},1500);
+}
+
+function bLog(msg){
+  const box=document.getElementById('b-log-box');
+  box.innerHTML+=`<div>${msg}</div>`;
+  box.scrollTop=box.scrollHeight;
+}
+
+// ================================================================
+// TRANSFORM
+// ================================================================
+function triggerTransform(){
+  if(G.transformed){
+    AudioManager.playSfx('sfx_transform_off');
+    G.transformed=false;
+    if(document.getElementById('transform-btn')) document.getElementById('transform-btn').classList.remove('on');
+    if(document.getElementById('b-transform-btn')) document.getElementById('b-transform-btn').classList.remove('on');
+    notify('Chainsaw Man deactivated.','info');
+    // In battle, end turn after deactivating
+    if(B.active){
+      B.phase='enemy';
+      renderBSkills();
+      setTimeout(enemyTurn,600);
+    }
+    updateHud();
+    return;
+  }
+  // Check blood requirement
+  if(B.active && B.playerBlood < 100){
+    notify('Not enough blood to transform! (Need 100)','bad');
+    return;
+  }
+  if(!B.active && G.blood < 100){
+    notify('Not enough blood to transform! (Need 100)','bad');
+    return;
+  }
+
+  const overlay=document.getElementById('transform-overlay');
+  const msgs=[
+    ['CHAINSAW MAN','POCHITA — LEND ME YOUR POWER'],
+    ['REV IT UP','I\'M THE GUY WHO KILLS DEVILS'],
+    ['TRANSFORM','VROOM VROOM, DEVIL.'],
+  ];
+  const m=msgs[Math.floor(Math.random()*msgs.length)];
+  document.getElementById('tf-text').textContent=m[0];
+  document.getElementById('tf-sub').textContent=m[1];
+  overlay.classList.add('active');
+  AudioManager.playSfx('sfx_transform_on');
+  setTimeout(()=>{
+    overlay.classList.remove('active');
+    // Deduct blood cost
+    if(B.active) B.playerBlood -= 100;
+    else G.blood -= 100;
+    G.transformed=true;
+    if(document.getElementById('transform-btn')) document.getElementById('transform-btn').classList.add('on');
+    if(document.getElementById('b-transform-btn')) document.getElementById('b-transform-btn').classList.add('on');
+    notify('CHAINSAW DEVIL MODE ACTIVATED! —100 BLOOD. Costs 30 BLOOD per turn.','good');
+    // In battle, end turn after transforming
+    if(B.active){
+      B.phase='enemy';
+      renderBSkills();
+      setTimeout(enemyTurn,600);
+    }
+    updateHud();
+  },2200);
+}
+
+function closeTransform(){
+  document.getElementById('transform-overlay').classList.remove('active');
+}
+
+function checkTransformState(){
+  if(B.active){
+    if(G.transformed && B.playerBlood <= 0){
+      AudioManager.playSfx('sfx_transform_off');
+      G.transformed = false;
+      if(document.getElementById('transform-btn')) document.getElementById('transform-btn').classList.remove('on');
+      if(document.getElementById('b-transform-btn')) document.getElementById('b-transform-btn').classList.remove('on');
+      B.playerBlood = 0;
+      bLog('💀 TRANSFORMATION ENDED — Out of blood!');
+      updateBHud();
+      setTimeout(battleLose,1200);
+    }
+  } else {
+    if(G.transformed && G.blood <= 0){
+      AudioManager.playSfx('sfx_transform_off');
+      G.transformed = false;
+      if(document.getElementById('transform-btn')) document.getElementById('transform-btn').classList.remove('on');
+      G.blood = 0;
+      notify('TRANSFORMATION ENDED — Out of blood!','bad');
+      updateHud();
+    }
+  }
+}
+
+// Audio test — plays each synth sound in sequence
+function testAudio(){
+  notify('Playing audio test sequence...','info');
+  const sounds=['sfx_notify','sfx_hit','sfx_battle','sfx_buy','sfx_contract','sfx_victory','sfx_defeat','sfx_level_up','sfx_transform_on'];
+  sounds.forEach((s,i)=>setTimeout(()=>AudioManager.playSfx(s), i*600));
+}
+
+// ================================================================
+// CONTRACTS
+// ================================================================
+function renderContracts(){
+  const el=document.getElementById('contract-list');
+  el.innerHTML=CONTRACTS.map(c=>{
+    const signed=G.signedContracts.includes(c.id);
+    const debuffStr=Object.entries(c.debuffs).map(([k,v])=>`
+      <div class="con-debuff"><span>${k.toUpperCase()}</span><span style="color:var(--blood-b)">${v} (permanent)</span></div>`).join('');
+    return `<div class="contract-card ${signed?'signed':''}">
+      <div class="con-stamp ${signed?'signed':'unsigned'}">${signed?'SIGNED':'UNSIGNED'}</div>
+      <div class="con-devil">${c.emoji} ${c.devil}</div>
+      <div class="con-ability">ABILITY: ${c.ability}</div>
+      <div class="con-desc">${c.abilityDesc}</div>
+      <div class="con-desc" style="border-color:rgba(255,255,255,.1)">${c.desc}</div>
+      <div class="con-cost-box">
+        <div class="con-cost-title">⚠ CONTRACT COST</div>
+        ${debuffStr}
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">${c.cost}</div>
+      </div>
+      <button class="con-btn" onclick="signContract('${c.id}')" ${signed?'disabled':''}>
+        ${signed?'✓ CONTRACT ACTIVE':'SIGN CONTRACT'}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function signContract(id){
+  if(G.signedContracts.includes(id))return;
+  const c=CONTRACTS.find(x=>x.id===id);
+  if(!c)return;
+  G.signedContracts.push(id);
+  if(c.debuffs.def)   G.baseDef  += c.debuffs.def;
+  if(c.debuffs.spd)   G.baseSpd  += c.debuffs.spd;
+  if(c.debuffs.atk)   G.baseAtk  += c.debuffs.atk;
+  if(c.debuffs.maxHp) G.bonusMaxHp = (G.bonusMaxHp||0) + c.debuffs.maxHp;
+  applyStats();
+  renderContracts();
+  AudioManager.playSfx('sfx_contract');
+  notify(`Contract signed: ${c.devil}. ${c.cost}`,'bad');
+  save();
+}
+
+// ================================================================
+// PARTY
+// ================================================================
+function renderParty(){
+  const el=document.getElementById('char-grid');
+  el.innerHTML=PARTY.map(p=>{
+    const hpPct=Math.round(p.baseStats.maxHp/p.baseStats.maxHp*100);
+    return `<div class="char-card" style="--accent:${p.accent}">
+      <span class="cc-emoji">${p.emoji}</span>
+      <div class="cc-name">${p.name}</div>
+      <div class="cc-role">${p.role.toUpperCase()} · ${p.title.toUpperCase()}</div>
+      <div class="cc-desc">${p.desc}</div>
+      <div class="cc-quote">${p.quote}</div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
+        ${Object.entries(p.baseStats).filter(([k])=>!k.includes('max')).map(([k,v])=>`
+          <div class="stat-row"><span>${k.toUpperCase()}</span><span class="stat-val">${v}</span></div>`).join('')}
+      </div>
+      <div style="margin-top:10px">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ================================================================
+// INVENTORY
+// ================================================================
+function renderInventory(){
+  const equippedEl=document.getElementById('inventory-equipped');
+  const listEl=document.getElementById('inventory-list');
+  const emptyEl=document.getElementById('inventory-empty');
+  
+  // Show equipped items
+  const equipped=Object.values(G.equippedItems||{}).filter(x=>x);
+  equippedEl.innerHTML=equipped.length>0?equipped.map(item=>`
+    <div class="inv-item equipped">
+      <div class="inv-slot">EQUIPPED</div>
+      <div class="inv-name">${item.emoji} ${item.name}</div>
+      <div class="inv-bonus">${item.bonus}</div>
+      <div class="inv-unequip" onclick="unequipItem('${item.id}')">Unequip</div>
+    </div>`).join(''):`<div style="color:var(--muted);grid-column:1/-1">No items equipped</div>`;
+  
+  // Show inventory items
+  if(G.inventory && G.inventory.length>0){
+    emptyEl.style.display='none';
+    listEl.innerHTML=G.inventory.map(item=>`
+      <div class="inv-item">
+        <div class="inv-name">${item.emoji} ${item.name}</div>
+        <div class="inv-bonus">${item.bonus}</div>
+        <button class="shop-btn" style="width:100%;margin-top:8px" onclick="equipItem('${item.id}')" 
+          ${item.type==='consumable'?'disabled':''}>
+          ${item.type==='equipment'?'EQUIP':'USE'}
+        </button>
+      </div>`).join('');
+  } else {
+    emptyEl.style.display='block';
+  }
+}
+
+function equipItem(itemId){
+  const item=G.inventory.find(x=>x.id===itemId);
+  if(!item)return;
+  // Unequip previous item in same slot if exists
+  if(G.equippedItems[item.slot]){
+    const prev=G.equippedItems[item.slot];
+    G.inventory.push(prev);
+  }
+  // Equip new item
+  G.equippedItems[item.slot]=item;
+  G.inventory=G.inventory.filter(x=>x.id!==itemId);
+  
+  // Apply stat bonuses
+  if(item.stats){
+    Object.entries(item.stats).forEach(([stat,val])=>{
+      if(stat.includes('Max')) G[stat]+=val;
+      else G['base'+stat.charAt(0).toUpperCase()+stat.slice(1)]+=val;
+    });
+  }
+  applyStats();
+  notify(`Equipped: ${item.name}`,'good');
+  renderInventory();
+  updateHud();save();
+}
+
+function unequipItem(itemId){
+  const item=Object.values(G.equippedItems||{}).find(x=>x&&x.id===itemId);
+  if(!item)return;
+  // Remove stat bonuses
+  if(item.stats){
+    Object.entries(item.stats).forEach(([stat,val])=>{
+      if(stat.includes('Max')) G[stat]-=val;
+      else G['base'+stat.charAt(0).toUpperCase()+stat.slice(1)]-=val;
+    });
+  }
+  delete G.equippedItems[item.slot];
+  G.inventory.push(item);
+  applyStats();
+  notify(`Unequipped: ${item.name}`,'info');
+  renderInventory();
+  updateHud();save();
+}
+
+function addToInventory(item){
+  if(!G.inventory) G.inventory=[];
+  G.inventory.push(item);
+  if(document.getElementById('view-inventory').classList.contains('active')){
+    renderInventory();
+  }
+}
+
+// ================================================================
+// SHOP
+// ================================================================
+function renderShop(){
+  const el=document.getElementById('shop-grid');
+  el.innerHTML=SHOP_ITEMS.map((item,i)=>`
+    <div class="shop-item">
+      <div class="si-name">${item.emoji} ${item.name}</div>
+      <div class="si-desc">${item.desc}</div>
+      <div class="si-effect">${item.effect}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="si-price">¥${item.price.toLocaleString()}</div>
+        <button class="shop-btn" onclick="buyItem(${i})">BUY</button>
+      </div>
+    </div>`).join('');
+}
+
+function buyItem(i){
+  const item=SHOP_ITEMS[i];
+  if(G.money<item.price){notify('Not enough money.','bad');return;}
+  G.money-=item.price;
+  item.fn();
+  document.getElementById('shop-balance').textContent='¥ '+G.money.toLocaleString();
+  updateHud();save();
+}
+
+// ================================================================
+// RANKS
+// ================================================================
+function renderRanks(){
+  const rankData=getCurrentRankData();
+  const expPct=Math.min(100,Math.round(G.exp/rankData.next*100));
+  document.getElementById('rank-prog-fill').style.width=expPct+'%';
+  document.getElementById('rank-exp-label').textContent=`${G.exp} / ${rankData.next} EXP`;
+  document.getElementById('rank-list').innerHTML=RANK_THRESHOLDS.slice().reverse().map(r=>`
+    <div class="rank-item ${r.rank===G.rank?'current':''}">
+      <div class="rank-badge ${r.rank}">${r.rank}</div>
+      <div class="rank-info">
+        <h3>${r.label} ${r.rank===G.rank?'← CURRENT':''}</h3>
+        <div class="rank-exp">Required: ${r.next===Infinity?'Max Rank':r.next+' EXP'}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ================================================================
+// EXP + RANK UP
+// ================================================================
+function gainExp(amount){
+  G.exp+=amount;
+  checkRankUp();
+  updateHud();
+  if(document.getElementById('view-ranks').classList.contains('active'))renderRanks();
+}
+
+function checkRankUp(){
+  for(let i=0;i<RANK_THRESHOLDS.length;i++){
+    const r=RANK_THRESHOLDS[i];
+    if(G.exp>=r.next&&i<RANK_THRESHOLDS.length-1){
+      const next=RANK_THRESHOLDS[i+1];
+      if(G.rank===r.rank){
+        G.rank=next.rank;
+        AudioManager.playSfx('sfx_level_up');
+        notify(`⭐ RANK UP! You are now ${next.label} (${next.rank})!`,'info');
+        break;
+      }
+    }
+  }
+}
+
+// ================================================================
+// NOTIFICATION
+// ================================================================
+function notify(msg,type='info'){
+  const el=document.getElementById('notif');
+  el.textContent=msg;
+  el.className='notif-'+type+' show';
+  AudioManager.playSfx('sfx_notify');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ================================================================
+// BATTLE HUD SYNC FOR ACTIVE BATTLE
+// ================================================================
+function updateBHud(){
+  const pp=Math.max(0,Math.round(B.playerHp/B.playerMaxHp*100));
+  const ep=Math.max(0,Math.round(B.enemyHp/B.enemyMaxHp*100));
+  const bp=Math.round(B.playerBlood/B.playerMaxBlood*100);
+  document.getElementById('b-php').style.width=pp+'%';
+  document.getElementById('b-pblood').style.width=bp+'%';
+  document.getElementById('b-ehp').style.width=ep+'%';
+  document.getElementById('b-pname').textContent=G.transformed?'CHAINSAW MAN':'DENJI';
+  document.getElementById('b-part').textContent=G.transformed?'⛓':'🧍';
+  document.getElementById('b-ename').textContent=B.enemyName;
+  document.getElementById('b-eart').textContent=B.enemyEmoji;
+  document.getElementById('b-php-txt').textContent=`${Math.max(0,Math.round(B.playerHp))} / ${B.playerMaxHp}`;
+  document.getElementById('b-pblood-txt').textContent=`${Math.round(B.playerBlood)} / ${B.playerMaxBlood}`;
+  document.getElementById('b-ehp-txt').textContent=`${Math.max(0,Math.round(B.enemyHp))} / ${B.enemyMaxHp}`;
+  document.getElementById('b-turn-label').textContent=B.phase==='player'?'Your turn':'Enemy turn...';
+  document.getElementById('b-pstatus').textContent=G.transformed?'⛓ CHAINSAW DEVIL MODE':'';
+  document.getElementById('b-estatus').textContent=B.enemyWeakened?`WEAKENED (${B.enemyWeakenTurns} turns)`:'';
+}
+</script>
+</body>
+</html>
